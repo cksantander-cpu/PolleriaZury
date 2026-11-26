@@ -3,373 +3,366 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pollería Zuri - Control de Inventario y Ventas</title>
+  <title>Pollería Zuri - Inventario y Ventas</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Cliente oficial de Supabase (PostgreSQL) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { font-family: 'Inter', sans-serif; }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  
 </head>
-<body class="bg-slate-100 text-slate-800 pb-20">
+<body class="bg-slate-100 text-slate-800 min-h-screen pb-10">
 
-  <!-- Header -->
-  <header class="bg-amber-600 text-white shadow-md sticky top-0 z-10">
-    <div class="max-w-3xl mx-auto px-4 py-4 flex justify-between items-center">
+  <!-- Barra Superior -->
+  <header class="bg-amber-950 text-white px-4 py-4 shadow-md">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div>
-        <h1 class="text-xl font-bold tracking-tight">🍗 Pollería Zuri</h1>
-        <p class="text-xs text-amber-100">Inventario, Compras y Ventas (Nube)</p>
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🍗</span>
+          <h1 class="text-xl font-extrabold tracking-tight text-amber-400">Pollería Zuri</h1>
+        </div>
+        <p class="text-xs text-amber-200/80 mt-0.5">Inventario, Compras y Ventas (Nube)</p>
       </div>
-      <span id="status-badge" class="text-xs bg-amber-800 px-2.5 py-1 rounded-full font-medium">
+      <span id="estadoConexion" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-600 text-white whitespace-nowrap">
         Conectando...
       </span>
     </div>
   </header>
 
-  <!-- Navegación por pestañas -->
-  <nav class="bg-white border-b border-slate-200 sticky top-[72px] z-10">
-    <div class="max-w-3xl mx-auto flex">
-      <button onclick="cambiarTab('movimientos')" id="tab-movimientos" class="flex-1 py-3 text-sm font-semibold border-b-2 border-amber-600 text-amber-600">
-        Registrar Movimiento
+  <!-- Navegación por Pestañas -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
+    <div class="max-w-lg mx-auto grid grid-cols-3 text-center text-sm font-semibold">
+      <button onclick="cambiarTab('movimientos')" id="tab-movimientos" class="py-3.5 border-b-2 border-amber-600 text-amber-700 leading-tight">
+        Registrar<br>Movimiento
       </button>
-      <button onclick="cambiarTab('inventario')" id="tab-inventario" class="flex-1 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700">
+      <button onclick="cambiarTab('stock')" id="tab-stock" class="py-3.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 leading-tight">
         Stock y Productos
       </button>
-      <button onclick="cambiarTab('historial')" id="tab-historial" class="flex-1 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700">
+      <button onclick="cambiarTab('historial')" id="tab-historial" class="py-3.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 leading-tight">
         Historial
       </button>
     </div>
   </nav>
 
-  <main class="max-w-3xl mx-auto px-4 pt-6 space-y-6">
+  <main class="max-w-lg mx-auto p-4 space-y-5">
 
-    <!-- SECCIÓN 1: REGISTRAR MOVIMIENTO -->
-    <section id="sec-movimientos" class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
-      <h2 class="text-lg font-bold text-slate-800">Nuevo Registro</h2>
-      
-      <form id="form-movimiento" class="space-y-4">
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tipo</label>
-            <select id="mov-tipo" required class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm font-medium focus:ring-2 focus:ring-amber-500 outline-none">
-              <option value="venta">🟢 Venta (Salida)</option>
-              <option value="compra">🔵 Compra (Entrada)</option>
-              <option value="merma">🔴 Merma / Pérdida</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Fecha</label>
-            <input type="date" id="mov-fecha" required class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
-          </div>
-        </div>
+    <!-- PESTAÑA 1: REGISTRAR MOVIMIENTO -->
+    <section id="vista-movimientos" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+      <h2 class="text-lg font-bold text-slate-900">Nuevo Registro</h2>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Producto</label>
-          <select id="mov-producto" required class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 outline-none">
-            <option value="">Cargando productos...</option>
-          </select>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Cantidad (lb / unid)</label>
-            <input type="number" step="0.01" min="0.01" id="mov-cantidad" placeholder="Ej: 15.5" required class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Total Q (Quetzales)</label>
-            <input type="number" step="0.01" min="0" id="mov-monto" placeholder="Ej: 250.00" required class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Nota / Detalle (Opcional)</label>
-          <input type="text" id="mov-nota" placeholder="Ej: Pedido cliente tienda, pago en efectivo..." class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
-        </div>
-
-        <button type="submit" id="btn-guardar-mov" class="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg shadow transition">
-          Guardar Registro
-        </button>
-      </form>
-    </section>
-
-    <!-- SECCIÓN 2: INVENTARIO Y NUEVO PRODUCTO -->
-    <section id="sec-inventario" class="hidden space-y-6">
-      <!-- Agregar Producto -->
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-3">
-        <h2 class="text-base font-bold text-slate-800">Agregar Producto al Catálogo</h2>
-        <form id="form-producto" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input type="text" id="prod-nombre" placeholder="Nombre (Ej: Pechuga)" required class="p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm" />
-          <select id="prod-categoria" class="p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm">
-            <option value="Pollo">Pollo</option>
-            <option value="Embutidos y Lácteos">Embutidos y Lácteos</option>
-            <option value="Acompañamientos">Acompañamientos</option>
-            <option value="Especiales">Especiales</option>
-          </select>
-          <button type="submit" class="py-2.5 px-4 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-lg text-sm">
-            + Crear Producto
-          </button>
-        </form>
-      </div>
-
-      <!-- Listado de Productos y Stock -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="p-4 border-b border-slate-200 flex justify-between items-center">
-          <h3 class="font-bold text-slate-800">Catálogo y Stock Actual</h3>
-          <button onclick="cargarDatos()" class="text-xs text-amber-600 font-semibold hover:underline">Actualizar</button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
-                <th class="py-3 px-4">Producto</th>
-                <th class="py-3 px-4">Categoría</th>
-                <th class="py-3 px-4 text-right">Stock Calculado</th>
-              </tr>
-            </thead>
-            <tbody id="tabla-stock" class="divide-y divide-slate-100 text-sm">
-              <tr><td colspan="3" class="py-6 text-center text-slate-400">Cargando catálogo...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECCIÓN 3: HISTORIAL DE MOVIMIENTOS -->
-    <section id="sec-historial" class="hidden space-y-4">
       <div class="grid grid-cols-2 gap-3">
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-          <p class="text-xs text-slate-500 font-semibold uppercase">Ventas Totales</p>
-          <p id="resumen-ventas" class="text-xl font-bold text-emerald-600 mt-1">Q 0.00</p>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Tipo</label>
+          <select id="movTipo" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl font-semibold text-sm focus:outline-none focus:border-amber-600">
+            <option value="venta">🟠 Venta (Salida)</option>
+            <option value="compra">🟢 Compra (Entrada)</option>
+          </select>
         </div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-          <p class="text-xs text-slate-500 font-semibold uppercase">Compras Totales</p>
-          <p id="resumen-compras" class="text-xl font-bold text-blue-600 mt-1">Q 0.00</p>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Fecha</label>
+          <input type="date" id="movFecha" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl font-semibold text-sm focus:outline-none focus:border-amber-600" />
         </div>
       </div>
 
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="p-4 border-b border-slate-200 flex justify-between items-center">
-          <h3 class="font-bold text-slate-800">Últimos Movimientos</h3>
-          <button onclick="exportarJSON()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium">
-            Respaldar JSON
-          </button>
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Producto</label>
+        <select id="movProducto" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl font-semibold text-sm focus:outline-none focus:border-amber-600">
+          <option value="">Cargando productos...</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Cantidad (Lb / Unid)</label>
+          <input type="number" step="0.01" id="movCantidad" placeholder="Ej: 15.5" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl font-semibold text-sm focus:outline-none focus:border-amber-600" />
         </div>
-        <div id="lista-historial" class="divide-y divide-slate-100">
-          <p class="py-6 text-center text-sm text-slate-400">Cargando movimientos...</p>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Total Q (Quetzales)</label>
+          <input type="number" step="0.01" id="movTotal" placeholder="Ej: 250.00" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl font-semibold text-sm focus:outline-none focus:border-amber-600" />
         </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Nota / Detalle (Opcional)</label>
+        <input type="text" id="movNota" placeholder="Ej: Pedido cliente tienda, pago en efectivo..." class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-amber-600" />
+      </div>
+
+      <button onclick="guardarMovimiento()" id="btnGuardarMov" class="w-full py-3.5 bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-bold rounded-xl shadow transition">
+        Guardar Movimiento
+      </button>
+    </section>
+
+    <!-- PESTAÑA 2: STOCK Y PRODUCTOS -->
+    <section id="vista-stock" class="hidden space-y-5">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <h2 class="text-lg font-bold text-slate-900">Agregar Producto al Catálogo</h2>
+        <input type="text" id="prodNombre" placeholder="Nombre (Ej: Pechuga)" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:border-amber-600" />
+        <select id="prodCategoria" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:border-amber-600">
+          <option value="Pollo">Pollo</option>
+          <option value="Embutidos y Lácteos">Embutidos y Lácteos</option>
+          <option value="Acompañamientos">Acompañamientos</option>
+          <option value="Especiales">Especiales</option>
+        </select>
+        <button onclick="crearProducto()" id="btnCrearProd" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl transition">
+          + Crear Producto
+        </button>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-900">Catálogo y Stock Actual</h2>
+          <button onclick="cargarDatos()" class="text-xs font-bold text-amber-600 hover:underline">Actualizar</button>
+        </div>
+        <div id="listaStock" class="divide-y divide-slate-100">
+          <p class="text-sm text-slate-400 text-center py-4">Cargando catálogo...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: HISTORIAL -->
+    <section id="vista-historial" class="hidden bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">Últimos Movimientos</h2>
+        <button onclick="cargarDatos()" class="text-xs font-bold text-amber-600 hover:underline">Actualizar</button>
+      </div>
+      <div id="listaHistorial" class="space-y-3">
+        <p class="text-sm text-slate-400 text-center py-4">Cargando movimientos...</p>
       </div>
     </section>
 
   </main>
 
   <script>
-    // ==========================================
-    // 1. CONFIGURACIÓN DE SUPABASE (COMPLETAR)
-    // ==========================================
-    const SUPABASE_URL = 'https://hvatinhfayqxvscygbgb.supabase.co';
-    const SUPABASE_ANON_KEY = 'PEGA_AQUI_TU_LLAVE_ANON_PUBLIC';
+    // =========================================================================
+    // 1. PEGA AQUÍ TUS CREDENCIALES DE SUPABASE (POSTGRESQL)
+    // =========================================================================
+    const SUPABASE_URL = 'PEGA_AQUI_TU_PROJECT_URL';
+    const SUPABASE_KEY = 'PEGA_AQUI_TU_LLAVE_ANON_PUBLICA';
+    // =========================================================================
 
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
+    let db = null;
     let productosCache = [];
-    let movimientosCache = [];
 
-    // Inicializar fecha de hoy
-    document.getElementById('mov-fecha').valueAsDate = new Date();
+    // Inicializar fecha de hoy por defecto
+    document.getElementById('movFecha').valueAsDate = new Date();
+
+    // Conectar a PostgreSQL (Supabase)
+    function iniciarConexion() {
+      const badge = document.getElementById('estadoConexion');
+      if (!SUPABASE_URL.startsWith('http') || SUPABASE_KEY.includes('PEGA_AQUI')) {
+        badge.textContent = 'Revisar Llave API';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-600 text-white whitespace-nowrap';
+        return;
+      }
+      try {
+        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        cargarDatos();
+      } catch (e) {
+        badge.textContent = 'Error Conexión';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-600 text-white whitespace-nowrap';
+      }
+    }
 
     // Cambiar pestañas
     function cambiarTab(tab) {
-      ['movimientos', 'inventario', 'historial'].forEach(t => {
-        document.getElementById(`sec-${t}`).classList.add('hidden');
+      ['movimientos', 'stock', 'historial'].forEach(t => {
+        document.getElementById(`vista-${t}`).classList.add('hidden');
         const btn = document.getElementById(`tab-${t}`);
-        btn.classList.remove('border-amber-600', 'text-amber-600');
+        btn.classList.remove('border-amber-600', 'text-amber-700');
         btn.classList.add('border-transparent', 'text-slate-500');
       });
-      document.getElementById(`sec-${tab}`).classList.remove('hidden');
+      document.getElementById(`vista-${tab}`).classList.remove('hidden');
       const activeBtn = document.getElementById(`tab-${tab}`);
-      activeBtn.classList.add('border-amber-600', 'text-amber-600');
       activeBtn.classList.remove('border-transparent', 'text-slate-500');
+      activeBtn.classList.add('border-amber-600', 'text-amber-700');
     }
 
-    // Cargar productos y movimientos desde Supabase
+    // Cargar productos y movimientos desde PostgreSQL
     async function cargarDatos() {
-      const badge = document.getElementById('status-badge');
-      try {
-        const { data: prods, error: errProd } = await db
-          .from('productos')
-          .select('*')
-          .order('nombre', { ascending: true });
+      if (!db) return;
+      const badge = document.getElementById('estadoConexion');
 
-        if (errProd) throw errProd;
-        productosCache = prods || [];
+      // 1. Traer productos
+      const { data: productos, error: errProd } = await db
+        .from('productos')
+        .select('*')
+        .order('categoria', { ascending: true })
+        .order('nombre', { ascending: true });
 
-        const { data: movs, error: errMov } = await db
-          .from('movimientos')
-          .select('*, productos(nombre, unidad)')
-          .order('fecha', { ascending: false })
-          .order('id', { ascending: false });
+      if (errProd) {
+        console.error(errProd);
+        badge.textContent = 'Error BD / Tablas';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-600 text-white whitespace-nowrap';
+        return;
+      }
 
-        // Si la tabla movimientos aún no existe, no rompemos la carga de productos
-        if (!errMov) {
-          movimientosCache = movs || [];
-        }
+      badge.textContent = 'En Línea (PostgreSQL)';
+      badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white whitespace-nowrap';
 
-        renderSelectProductos();
-        renderTablaStock();
-        renderHistorial();
+      productosCache = productos || [];
+      renderizarProductos();
 
-        badge.textContent = 'En línea ✓';
-        badge.className = 'text-xs bg-emerald-600 px-2.5 py-1 rounded-full font-medium';
-      } catch (err) {
-        console.error('Error conectando a Supabase:', err);
-        badge.textContent = 'Revisar Llave API';
-        badge.className = 'text-xs bg-red-600 px-2.5 py-1 rounded-full font-medium';
+      // 2. Traer últimos 50 movimientos
+      const { data: movimientos, error: errMov } = await db
+        .from('movimientos')
+        .select('*, productos(nombre, categoria)')
+        .order('fecha', { ascending: false })
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (!errMov) {
+        renderizarHistorial(movimientos || []);
       }
     }
 
-    function renderSelectProductos() {
-      const select = document.getElementById('mov-producto');
+    function renderizarProductos() {
+      const select = document.getElementById('movProducto');
+      const lista = document.getElementById('listaStock');
+
       if (productosCache.length === 0) {
-        select.innerHTML = '<option value="">Sin productos (agrega uno en Stock)</option>';
+        select.innerHTML = '<option value="">Sin productos (créalos en Stock)</option>';
+        lista.innerHTML = '<p class="text-sm text-slate-400 text-center py-4">Aún no hay productos creados.</p>';
         return;
       }
-      select.innerHTML = productosCache.map(p => 
-        `<option value="${p.id}">${p.nombre} (${p.unidad || 'lb'}) - ${p.categoria}</option>`
+
+      select.innerHTML = productosCache.map(p =>
+        `<option value="${p.id}">${p.nombre} (${p.categoria}) — Stock: ${Number(p.stock).toFixed(2)}</option>`
       ).join('');
-    }
 
-    function renderTablaStock() {
-      const tbody = document.getElementById('tabla-stock');
-      if (productosCache.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="3" class="py-6 text-center text-slate-400">No hay productos registrados.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = productosCache.map(p => {
-        const stock = movimientosCache
-          .filter(m => m.producto_id === p.id)
-          .reduce((acc, m) => {
-            const cant = parseFloat(m.cantidad) || 0;
-            return m.tipo === 'compra' ? acc + cant : acc - cant;
-          }, 0);
-
-        const colorStock = stock < 0 ? 'text-red-600 font-bold' : 'text-slate-800 font-semibold';
+      lista.innerHTML = productosCache.map(p => {
+        const stockBajo = Number(p.stock) <= 5;
         return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-3 px-4 font-medium">${p.nombre}</td>
-            <td class="py-3 px-4 text-slate-500 text-xs">${p.categoria}</td>
-            <td class="py-3 px-4 text-right ${colorStock}">${stock.toFixed(2)} ${p.unidad || 'lb'}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function renderHistorial() {
-      const contenedor = document.getElementById('lista-historial');
-      let totalVentas = 0;
-      let totalCompras = 0;
-
-      movimientosCache.forEach(m => {
-        const monto = parseFloat(m.monto) || 0;
-        if (m.tipo === 'venta') totalVentas += monto;
-        if (m.tipo === 'compra') totalCompras += monto;
-      });
-
-      document.getElementById('resumen-ventas').textContent = `Q ${totalVentas.toFixed(2)}`;
-      document.getElementById('resumen-compras').textContent = `Q ${totalCompras.toFixed(2)}`;
-
-      if (movimientosCache.length === 0) {
-        contenedor.innerHTML = '<p class="py-6 text-center text-sm text-slate-400">Aún no hay movimientos registrados.</p>';
-        return;
-      }
-
-      contenedor.innerHTML = movimientosCache.slice(0, 50).map(m => {
-        const nombreProd = m.productos ? m.productos.nombre : 'Producto';
-        const unidad = m.productos ? m.productos.unidad : '';
-        const badgeColor = m.tipo === 'venta' 
-          ? 'bg-emerald-100 text-emerald-700' 
-          : m.tipo === 'compra' 
-            ? 'bg-blue-100 text-blue-700' 
-            : 'bg-red-100 text-red-700';
-
-        return `
-          <div class="p-4 flex justify-between items-center hover:bg-slate-50">
+          <div class="py-3 flex items-center justify-between">
             <div>
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded ${badgeColor}">${m.tipo}</span>
-                <span class="font-semibold text-sm">${nombreProd}</span>
-              </div>
-              <p class="text-xs text-slate-500 mt-1">${m.fecha} · ${m.cantidad} ${unidad} ${m.nota ? '· ' + m.nota : ''}</p>
+              <p class="font-bold text-slate-800 text-sm">${p.nombre}</p>
+              <span class="text-xs text-slate-500">${p.categoria}</span>
             </div>
-            <div class="text-right font-bold text-sm">
-              Q ${parseFloat(m.monto).toFixed(2)}
+            <div class="text-right">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${stockBajo ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-800'}">
+                ${Number(p.stock).toFixed(2)} lb/u
+              </span>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    // Guardar nuevo movimiento
-    document.getElementById('form-movimiento').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('btn-guardar-mov');
+    function renderizarHistorial(movs) {
+      const lista = document.getElementById('listaHistorial');
+      if (movs.length === 0) {
+        lista.innerHTML = '<p class="text-sm text-slate-400 text-center py-4">No hay movimientos registrados.</p>';
+        return;
+      }
+
+      lista.innerHTML = movs.map(m => {
+        const esVenta = m.tipo === 'venta';
+        const nombreProd = m.productos ? m.productos.nombre : 'Producto';
+        return `
+          <div class="p-3 rounded-xl border border-slate-100 bg-slate-50 flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold uppercase px-2 py-0.5 rounded ${esVenta ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                  ${esVenta ? 'Venta' : 'Compra'}
+                </span>
+                <span class="text-xs text-slate-400 font-medium">${m.fecha}</span>
+              </div>
+              <p class="font-bold text-slate-800 text-sm mt-1">${nombreProd} <span class="font-normal text-slate-600">(${Number(m.cantidad).toFixed(2)})</span></p>
+              ${m.nota ? `<p class="text-xs text-slate-500 mt-0.5">${m.nota}</p>` : ''}
+            </div>
+            <div class="text-right">
+              <p class="font-extrabold text-sm ${esVenta ? 'text-amber-700' : 'text-emerald-700'}">
+                Q ${Number(m.total_q).toFixed(2)}
+              </p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Crear nuevo producto en PostgreSQL
+    async function crearProducto() {
+      if (!db) return alert('Primero configura tu conexión a Supabase.');
+      const nombre = document.getElementById('prodNombre').value.trim();
+      const categoria = document.getElementById('prodCategoria').value;
+      if (!nombre) return alert('Escribe el nombre del producto.');
+
+      const btn = document.getElementById('btnCrearProd');
       btn.disabled = true;
       btn.textContent = 'Guardando...';
 
-      const nuevoMov = {
-        tipo: document.getElementById('mov-tipo').value,
-        fecha: document.getElementById('mov-fecha').value,
-        producto_id: parseInt(document.getElementById('mov-producto').value),
-        cantidad: parseFloat(document.getElementById('mov-cantidad').value),
-        monto: parseFloat(document.getElementById('mov-monto').value),
-        nota: document.getElementById('mov-nota').value.trim()
-      };
-
-      const { error } = await db.from('movimientos').insert([nuevoMov]);
+      const { error } = await db
+        .from('productos')
+        .insert([{ nombre, categoria, stock: 0 }]);
 
       btn.disabled = false;
-      btn.textContent = 'Guardar Registro';
+      btn.textContent = '+ Crear Producto';
 
-      if (error) {
-        alert('Error al guardar: ' + error.message + '\n\nAsegúrate de haber creado la tabla "movimientos" en Supabase.');
-      } else {
-        document.getElementById('mov-cantidad').value = '';
-        document.getElementById('mov-monto').value = '';
-        document.getElementById('mov-nota').value = '';
-        await cargarDatos();
-        alert('¡Movimiento guardado en la nube!');
-      }
-    });
-
-    // Crear nuevo producto
-    document.getElementById('form-producto').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const nombre = document.getElementById('prod-nombre').value.trim();
-      const categoria = document.getElementById('prod-categoria').value;
-
-      const { error } = await db.from('productos').insert([{ nombre, categoria, unidad: 'lb' }]);
       if (error) {
         alert('Error al crear producto: ' + error.message);
       } else {
-        document.getElementById('prod-nombre').value = '';
+        document.getElementById('prodNombre').value = '';
         await cargarDatos();
+        alert('Producto creado correctamente.');
       }
-    });
-
-    // Respaldo JSON local
-    function exportarJSON() {
-      const respaldo = { fecha: new Date().toISOString(), productos: productosCache, movimientos: movimientosCache };
-      const blob = new Blob([JSON.stringify(respaldo, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `respaldo_polleria_zuri_${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
     }
 
-    // Iniciar carga
-    cargarDatos();
+    // Guardar venta o compra y actualizar stock en PostgreSQL
+    async function guardarMovimiento() {
+      if (!db) return alert('Primero configura tu conexión a Supabase.');
+      const tipo = document.getElementById('movTipo').value;
+      const fecha = document.getElementById('movFecha').value;
+      const producto_id = document.getElementById('movProducto').value;
+      const cantidad = parseFloat(document.getElementById('movCantidad').value);
+      const total_q = parseFloat(document.getElementById('movTotal').value) || 0;
+      const nota = document.getElementById('movNota').value.trim();
+
+      if (!producto_id || isNaN(cantidad) || cantidad <= 0) {
+        return alert('Selecciona un producto e ingresa una cantidad válida.');
+      }
+
+      const btn = document.getElementById('btnGuardarMov');
+      btn.disabled = true;
+      btn.textContent = 'Registrando...';
+
+      // 1. Insertar el movimiento
+      const { error: errInsert } = await db
+        .from('movimientos')
+        .insert([{ tipo, fecha, producto_id, cantidad, total_q, nota }]);
+
+      if (errInsert) {
+        btn.disabled = false;
+        btn.textContent = 'Guardar Movimiento';
+        return alert('Error al guardar: ' + errInsert.message);
+      }
+
+      // 2. Calcular y actualizar el nuevo stock del producto
+      const prodActual = productosCache.find(p => String(p.id) === String(producto_id));
+      if (prodActual) {
+        const stockAnterior = Number(prodActual.stock) || 0;
+        const nuevoStock = tipo === 'compra'
+          ? stockAnterior + cantidad
+          : Math.max(0, stockAnterior - cantidad);
+
+        await db
+          .from('productos')
+          .update({ stock: nuevoStock })
+          .eq('id', producto_id);
+      }
+
+      // Limpiar campos
+      document.getElementById('movCantidad').value = '';
+      document.getElementById('movTotal').value = '';
+      document.getElementById('movNota').value = '';
+
+      btn.disabled = false;
+      btn.textContent = 'Guardar Movimiento';
+
+      await cargarDatos();
+      alert('Movimiento registrado y stock actualizado.');
+    }
+
+    iniciarConexion();
   </script>
 </body>
 </html>
