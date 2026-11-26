@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pollería Zuri - Inventario y Ventas</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Cliente oficial de Supabase (PostgreSQL) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -135,19 +134,17 @@
 
   <script>
     // =========================================================================
-    // 1. CREDENCIALES DE SUPABASE (POSTGRESQL)
+    // 1. CREDENCIALES DE SUPABASE (POSTGRESQL) - LISTAS Y CONECTADAS
     // =========================================================================
-    const SUPABASE_URL = 'PEGA_AQUI_TU_PROJECT_URL';
+    const SUPABASE_URL = 'https://hvatnhfayqxvscybgbgb.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_gwt43thYLY9oyzQZg8HAlw_88Ux5Ic_';
     // =========================================================================
 
     let db = null;
     let productosCache = [];
 
-    // Inicializar fecha de hoy por defecto
     document.getElementById('movFecha').valueAsDate = new Date();
 
-    // Conectar a PostgreSQL (Supabase)
     function iniciarConexion() {
       const badge = document.getElementById('estadoConexion');
       if (!SUPABASE_URL.startsWith('http') || SUPABASE_KEY.includes('PEGA_AQUI')) {
@@ -164,7 +161,6 @@
       }
     }
 
-    // Cambiar pestañas
     function cambiarTab(tab) {
       ['movimientos', 'stock', 'historial'].forEach(t => {
         document.getElementById(`vista-${t}`).classList.add('hidden');
@@ -178,12 +174,10 @@
       activeBtn.classList.add('border-amber-600', 'text-amber-700');
     }
 
-    // Cargar productos y movimientos desde PostgreSQL
     async function cargarDatos() {
       if (!db) return;
       const badge = document.getElementById('estadoConexion');
 
-      // 1. Traer productos
       const { data: productos, error: errProd } = await db
         .from('productos')
         .select('*')
@@ -203,7 +197,6 @@
       productosCache = productos || [];
       renderizarProductos();
 
-      // 2. Traer últimos 50 movimientos
       const { data: movimientos, error: errMov } = await db
         .from('movimientos')
         .select('*, productos(nombre, categoria)')
@@ -280,7 +273,6 @@
       }).join('');
     }
 
-    // Crear nuevo producto en PostgreSQL
     async function crearProducto() {
       if (!db) return alert('Primero configura tu conexión a Supabase.');
       const nombre = document.getElementById('prodNombre').value.trim();
@@ -307,7 +299,6 @@
       }
     }
 
-    // Guardar venta o compra y actualizar stock en PostgreSQL
     async function guardarMovimiento() {
       if (!db) return alert('Primero configura tu conexión a Supabase.');
       const tipo = document.getElementById('movTipo').value;
@@ -325,7 +316,6 @@
       btn.disabled = true;
       btn.textContent = 'Registrando...';
 
-      // 1. Insertar el movimiento
       const { error: errInsert } = await db
         .from('movimientos')
         .insert([{ tipo, fecha, producto_id, cantidad, total_q, nota }]);
@@ -336,7 +326,6 @@
         return alert('Error al guardar: ' + errInsert.message);
       }
 
-      // 2. Calcular y actualizar el nuevo stock del producto
       const prodActual = productosCache.find(p => String(p.id) === String(producto_id));
       if (prodActual) {
         const stockAnterior = Number(prodActual.stock) || 0;
@@ -350,7 +339,6 @@
           .eq('id', producto_id);
       }
 
-      // Limpiar campos
       document.getElementById('movCantidad').value = '';
       document.getElementById('movTotal').value = '';
       document.getElementById('movNota').value = '';
