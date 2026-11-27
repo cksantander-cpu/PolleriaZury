@@ -3,8 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pollería Zuri v2.2 — Ventas, Ranking & Utilidades</title>
+  <title>Pollería Zuri v2.3 — Gestión, Ventas & Utilidades</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -13,66 +18,69 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-stone-100 text-stone-800 min-h-screen pb-14 selection:bg-amber-200">
+<body class="bg-emerald-50/60 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen pb-14 transition-colors duration-200 selection:bg-emerald-200 dark:selection:bg-emerald-800">
 
   <!-- ===================================================================== -->
   <!-- PANTALLA DE LOGIN / ACCESO                                            -->
   <!-- ===================================================================== -->
-  <div id="pantallaLogin" class="fixed inset-0 z-50 bg-gradient-to-br from-amber-950 via-stone-900 to-amber-900 flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-amber-200/30">
-      <div class="bg-gradient-to-r from-amber-600 to-orange-500 p-7 text-center text-white relative">
+  <div id="pantallaLogin" class="fixed inset-0 z-50 bg-gradient-to-br from-emerald-100 via-teal-50 to-emerald-200 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950 flex items-center justify-center p-4 transition-colors">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-xl overflow-hidden border border-emerald-200 dark:border-slate-800">
+      <div class="bg-gradient-to-r from-emerald-600 to-teal-600 dark:from-emerald-800 dark:to-teal-900 p-7 text-center text-white relative">
+        <button onclick="alternarTema()" id="btnTemaLogin" class="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-bold backdrop-blur transition">
+          🌙 Oscuro
+        </button>
         <div class="w-16 h-16 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center text-4xl mx-auto mb-3 shadow-inner">
           🍗
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight">Pollería Zuri</h1>
-        <p class="text-amber-100 text-xs font-medium mt-1">Inventario, Ventas, Ranking y Utilidades · v2.2</p>
+        <p class="text-emerald-100 text-xs font-medium mt-1">Control Semanal, Precios y Utilidades · v2.3</p>
       </div>
 
       <div class="p-6 space-y-5">
         <div>
-          <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Tu Nombre (Opcional)</label>
-          <input type="text" id="loginNombre" placeholder="Ej: Lesly, Caja 1..." class="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm font-semibold focus:outline-none focus:border-amber-500" />
+          <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Tu Nombre (Opcional)</label>
+          <input type="text" id="loginNombre" placeholder="Ej: Lesly, Mostrador..." class="w-full px-4 py-3 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-800 dark:text-white focus:outline-none focus:border-emerald-500" />
         </div>
 
         <div class="grid grid-cols-1 gap-3">
-          <div class="p-4 rounded-2xl border-2 border-amber-500/30 bg-amber-50/50 space-y-3">
+          <div class="p-4 rounded-2xl border-2 border-emerald-500/30 dark:border-emerald-500/40 bg-emerald-50/70 dark:bg-emerald-950/30 space-y-3">
             <div>
-              <p class="font-extrabold text-stone-900 text-sm">👑 Administrador (Lesly / Dueño)</p>
-              <p class="text-xs text-stone-500">Dashboard día/semana/mes, ranking de ventas y precios</p>
+              <p class="font-extrabold text-slate-900 dark:text-white text-sm">👑 Administrador (Lesly / Dueño)</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Resumen semanal, sugerencia de precios y utilidades</p>
             </div>
             <div class="flex gap-2">
-              <input type="password" inputmode="numeric" id="loginPin" placeholder="PIN Admin (ej: 1234)" class="flex-1 px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-sm font-bold tracking-widest focus:outline-none focus:border-amber-600" />
-              <button onclick="ingresarAdmin()" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm rounded-xl shadow transition">
+              <input type="password" inputmode="numeric" id="loginPin" placeholder="PIN (ej: 1234)" class="flex-1 px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-sm font-bold tracking-widest text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
+              <button onclick="ingresarAdmin()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow transition">
                 Entrar
               </button>
             </div>
           </div>
 
-          <button onclick="ingresarVendedor()" class="w-full p-4 rounded-2xl border border-stone-200 hover:border-stone-300 bg-stone-50 hover:bg-stone-100 text-left flex items-center justify-between transition">
+          <button onclick="ingresarVendedor()" class="w-full p-4 rounded-2xl border border-emerald-200 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-slate-700 bg-white dark:bg-slate-800/60 hover:bg-emerald-50/40 text-left flex items-center justify-between transition">
             <div>
-              <p class="font-extrabold text-stone-800 text-sm">🛒 Modo Vendedor / Mostrador</p>
-              <p class="text-xs text-stone-500">Registrar ventas y consultar stock disponible</p>
+              <p class="font-extrabold text-slate-800 dark:text-slate-200 text-sm">🛒 Modo Vendedor / Mostrador</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Registrar ventas y consultar precios y stock</p>
             </div>
-            <span class="text-amber-600 font-extrabold text-lg">→</span>
+            <span class="text-emerald-600 dark:text-emerald-400 font-extrabold text-lg">→</span>
           </button>
         </div>
 
-        <p id="loginError" class="text-xs text-red-600 font-bold text-center hidden"></p>
+        <p id="loginError" class="text-xs text-red-600 dark:text-red-400 font-bold text-center hidden"></p>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL MANTENEDOR: EDITAR PRODUCTO (PRECIO, COSTO, STOCK, MÍNIMO)      -->
+  <!-- MODAL MANTENEDOR: EDITAR PRODUCTO Y SUGERIR PRECIO                    -->
   <!-- ===================================================================== -->
-  <div id="modalEditarProd" class="hidden fixed inset-0 z-40 bg-stone-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden">
-      <div class="bg-stone-900 text-white px-5 py-4 flex items-center justify-between">
+  <div id="modalEditarProd" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-emerald-200 dark:border-slate-800 overflow-hidden">
+      <div class="bg-emerald-700 dark:bg-slate-800 text-white px-5 py-4 flex items-center justify-between">
         <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Mantenedor de Producto</p>
-          <h3 class="text-base font-extrabold">Editar Precios y Stock</h3>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-200 dark:text-emerald-400">Mantenedor de Producto</p>
+          <h3 class="text-base font-extrabold">Precios, Sugerencia y Stock</h3>
         </div>
-        <button onclick="cerrarModalEditar()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+        <button onclick="cerrarModalEditar()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold">✕</button>
       </div>
 
       <div class="p-5 space-y-4">
@@ -80,12 +88,12 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Nombre Producto</label>
-            <input type="text" id="editProdNombre" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl text-sm font-bold focus:outline-none focus:border-amber-600" />
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Nombre Producto</label>
+            <input type="text" id="editProdNombre" class="w-full p-2.5 bg-emerald-50/40 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Categoría</label>
-            <select id="editProdCategoria" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl text-sm font-bold focus:outline-none focus:border-amber-600">
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Categoría</label>
+            <select id="editProdCategoria" class="w-full p-2.5 bg-emerald-50/40 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600">
               <option value="Pollo">Pollo</option>
               <option value="Embutidos y Lácteos">Embutidos y Lácteos</option>
               <option value="Acompañamientos">Acompañamientos</option>
@@ -96,36 +104,51 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Costo Compra (Q / u)</label>
-            <input type="number" step="0.01" id="editProdCosto" oninput="calcularPreviewMargen()" placeholder="0.00" class="w-full p-2.5 bg-amber-50/60 border border-amber-300 rounded-xl text-sm font-extrabold text-amber-900 focus:outline-none focus:border-amber-600" />
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Costo Compra (Q / lb)</label>
+            <input type="number" step="0.01" id="editProdCosto" oninput="calcularPreviewMargen()" placeholder="0.00" class="w-full p-2.5 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700/60 rounded-xl text-sm font-extrabold text-amber-900 dark:text-amber-300 focus:outline-none focus:border-amber-600" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Precio Venta (Q / u)</label>
-            <input type="number" step="0.01" id="editProdPrecio" oninput="calcularPreviewMargen()" placeholder="0.00" class="w-full p-2.5 bg-emerald-50/60 border border-emerald-300 rounded-xl text-sm font-extrabold text-emerald-900 focus:outline-none focus:border-emerald-600" />
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Precio Venta (Q / lb)</label>
+            <input type="number" step="0.01" id="editProdPrecio" oninput="calcularPreviewMargen()" placeholder="0.00" class="w-full p-2.5 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-700/60 rounded-xl text-sm font-extrabold text-emerald-900 dark:text-emerald-300 focus:outline-none focus:border-emerald-600" />
           </div>
         </div>
 
-        <div id="previewMargenBox" class="p-3 rounded-xl bg-stone-100 border border-stone-200 flex items-center justify-between text-xs">
-          <span class="font-bold text-stone-600">Ganancia estimada por lb/unidad:</span>
-          <span id="previewMargenTexto" class="font-extrabold text-stone-900">Q 0.00 (0%)</span>
+        <!-- Botones de Sugerencia Automática de Precio -->
+        <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-slate-800/80 border border-emerald-200 dark:border-slate-700 space-y-2">
+          <p class="text-[11px] font-bold text-emerald-800 dark:text-emerald-300">💡 Sugerir precio de venta según tu costo:</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="aplicarMargenSugerido(0.25)" id="btnSug25" class="py-1.5 px-2 rounded-lg bg-white dark:bg-slate-700 border border-emerald-300 dark:border-slate-600 text-xs font-extrabold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 transition">
+              +25% (Q0)
+            </button>
+            <button type="button" onclick="aplicarMargenSugerido(0.30)" id="btnSug30" class="py-1.5 px-2 rounded-lg bg-white dark:bg-slate-700 border border-emerald-300 dark:border-slate-600 text-xs font-extrabold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 transition">
+              +30% (Q0)
+            </button>
+            <button type="button" onclick="aplicarMargenSugerido(0.35)" id="btnSug35" class="py-1.5 px-2 rounded-lg bg-white dark:bg-slate-700 border border-emerald-300 dark:border-slate-600 text-xs font-extrabold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 transition">
+              +35% (Q0)
+            </button>
+          </div>
+          <div class="flex items-center justify-between text-xs pt-1 border-t border-emerald-200/70 dark:border-slate-700">
+            <span class="font-semibold text-slate-600 dark:text-slate-400">Tu ganancia neta por lb/u:</span>
+            <span id="previewMargenTexto" class="font-extrabold text-emerald-700 dark:text-emerald-400">Q 0.00 (0%)</span>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Stock Físico Actual</label>
-            <input type="number" step="0.01" id="editProdStock" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl text-sm font-extrabold focus:outline-none focus:border-amber-600" />
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Stock Físico Actual</label>
+            <input type="number" step="0.01" id="editProdStock" class="w-full p-2.5 bg-emerald-50/40 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-sm font-extrabold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Alerta Mínima</label>
-            <input type="number" step="0.5" id="editProdMinimo" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl text-sm font-bold focus:outline-none focus:border-amber-600" />
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Alerta Mínima</label>
+            <input type="number" step="0.5" id="editProdMinimo" class="w-full p-2.5 bg-emerald-50/40 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
           </div>
         </div>
 
-        <div class="flex gap-2 pt-2">
-          <button onclick="cerrarModalEditar()" class="flex-1 py-3 bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-sm rounded-xl transition">
+        <div class="flex gap-2 pt-1">
+          <button onclick="cerrarModalEditar()" class="flex-1 py-3 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-sm rounded-xl transition">
             Cancelar
           </button>
-          <button onclick="guardarEdicionProducto()" id="btnGuardarEditProd" class="flex-1 py-3 bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm rounded-xl shadow transition">
+          <button onclick="guardarEdicionProducto()" id="btnGuardarEditProd" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm rounded-xl shadow transition">
             Guardar Cambios
           </button>
         </div>
@@ -138,29 +161,32 @@
   <!-- ===================================================================== -->
   <div id="appPrincipal" class="hidden">
 
-    <!-- Header -->
-    <header class="bg-gradient-to-r from-amber-950 via-stone-900 to-amber-950 text-white px-4 py-4 shadow-lg">
+    <!-- Header Limpio Verde Claro / Oscuro -->
+    <header class="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950 text-white px-4 py-3.5 shadow-md border-b border-emerald-500/30 dark:border-slate-800">
       <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-xl">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-white/20 dark:bg-emerald-500/20 flex items-center justify-center text-xl">
             🍗
           </div>
           <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-lg font-extrabold tracking-tight text-amber-300">Pollería Zuri</h1>
-              <span id="badgeRol" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-200 border border-amber-400/30">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Pollería Zuri</h1>
+              <span id="badgeRol" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-white/20 dark:bg-emerald-500/20 text-white dark:text-emerald-300">
                 Admin
               </span>
             </div>
-            <p id="saludoUsuario" class="text-xs text-stone-300">Hola, Bienvenida</p>
+            <p id="saludoUsuario" class="text-xs text-emerald-100 dark:text-slate-400">Hola, Lesly</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <span id="estadoConexion" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-600 text-white whitespace-nowrap">
-            Conectando...
+        <div class="flex items-center gap-1.5">
+          <button onclick="alternarTema()" id="btnTemaHeader" title="Cambiar entre Verde Claro y Modo Oscuro" class="px-2.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 dark:bg-slate-800 dark:hover:bg-slate-700 text-white dark:text-emerald-300 text-xs font-bold transition">
+            🌙 Oscuro
+          </button>
+          <span id="estadoConexion" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-900/40 dark:bg-emerald-900/60 text-white whitespace-nowrap">
+            En Línea
           </span>
-          <button onclick="cerrarSesion()" title="Cambiar usuario / Salir" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-stone-200 text-xs font-bold transition">
+          <button onclick="cerrarSesion()" title="Salir" class="p-1.5 px-2.5 rounded-xl bg-white/15 hover:bg-white/25 dark:bg-slate-800 text-white text-xs font-bold transition">
             Salir
           </button>
         </div>
@@ -168,170 +194,151 @@
     </header>
 
     <!-- Navegación Responsiva -->
-    <nav class="bg-white/95 backdrop-blur border-b border-stone-200 sticky top-0 z-20 shadow-sm">
+    <nav class="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-emerald-200/80 dark:border-slate-800 sticky top-0 z-20 shadow-sm">
       <div class="max-w-xl mx-auto flex overflow-x-auto no-scrollbar text-xs sm:text-sm font-bold">
-        <button onclick="cambiarTab('dashboard')" id="tab-dashboard" class="solo-admin flex-1 py-3.5 px-3 border-b-2 border-amber-600 text-amber-700 whitespace-nowrap">
-          📊 Dashboard
+        <button onclick="cambiarTab('dashboard')" id="tab-dashboard" class="solo-admin flex-1 py-3.5 px-3 border-b-2 border-emerald-600 text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
+          📊 Resumen
         </button>
-        <button onclick="cambiarTab('movimientos')" id="tab-movimientos" class="flex-1 py-3.5 px-3 border-b-2 border-transparent text-stone-500 hover:text-stone-800 whitespace-nowrap">
+        <button onclick="cambiarTab('movimientos')" id="tab-movimientos" class="flex-1 py-3.5 px-3 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white whitespace-nowrap">
           ➕ Registrar
         </button>
-        <button onclick="cambiarTab('stock')" id="tab-stock" class="flex-1 py-3.5 px-3 border-b-2 border-transparent text-stone-500 hover:text-stone-800 whitespace-nowrap">
-          📦 Productos <span id="contadorAlertasTab" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-red-600 text-white rounded-full">0</span>
+        <button onclick="cambiarTab('stock')" id="tab-stock" class="flex-1 py-3.5 px-3 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white whitespace-nowrap">
+          📦 Productos <span id="contadorAlertasTab" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-amber-500 text-white rounded-full">0</span>
         </button>
-        <button onclick="cambiarTab('historial')" id="tab-historial" class="flex-1 py-3.5 px-3 border-b-2 border-transparent text-stone-500 hover:text-stone-800 whitespace-nowrap">
+        <button onclick="cambiarTab('historial')" id="tab-historial" class="flex-1 py-3.5 px-3 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white whitespace-nowrap">
           🧾 Historial
         </button>
-        <button onclick="cambiarTab('admin')" id="tab-admin" class="solo-admin flex-1 py-3.5 px-3 border-b-2 border-transparent text-stone-500 hover:text-stone-800 whitespace-nowrap">
-          ⚙️ Admin
+        <button onclick="cambiarTab('admin')" id="tab-admin" class="solo-admin flex-1 py-3.5 px-3 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white whitespace-nowrap">
+          ⚙️ Ajustes
         </button>
       </div>
     </nav>
 
     <main class="max-w-xl mx-auto p-4 space-y-5">
 
-      <!-- BANNER GLOBAL DE ALERTAS DE STOCK -->
-      <div id="bannerAlertas" class="hidden bg-red-50 border-l-4 border-red-600 p-4 rounded-2xl shadow-sm space-y-1.5">
-        <div class="flex items-center justify-between">
-          <p class="text-xs font-extrabold uppercase tracking-wider text-red-700 flex items-center gap-1.5">
-            🚨 Alerta de Stock Bajo / Agotado
-          </p>
-          <button onclick="cambiarTab('stock')" class="text-xs font-bold text-red-700 underline">Ver Productos</button>
-        </div>
-        <p id="textoAlertas" class="text-xs text-red-800 font-medium leading-relaxed"></p>
-      </div>
-
       <!-- =================================================================== -->
-      <!-- PESTAÑA 1: DASHBOARD DE VENTAS, RANKING, UTILIDADES & COMPRAS       -->
+      <!-- PESTAÑA 1: DASHBOARD SEMANAL / DIARIO / MENSUAL                     -->
       <!-- =================================================================== -->
       <section id="vista-dashboard" class="solo-admin space-y-5">
 
-        <!-- Selector de Período: Día / Semana / Mes -->
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-stone-200 space-y-3">
+        <!-- Selector de Período (Por defecto: Semana) -->
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <p class="text-[11px] font-bold text-stone-400 uppercase">Dashboard de Ventas e Inversión</p>
-              <p id="subtituloPeriodo" class="text-xs font-extrabold text-amber-700 mt-0.5">Mostrando: Hoy</p>
+              <p class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 uppercase">Control de Pollería Zuri</p>
+              <p id="subtituloPeriodo" class="text-xs font-extrabold text-slate-800 dark:text-slate-200 mt-0.5">Semana actual</p>
             </div>
-            <input type="date" id="dashFecha" onchange="actualizarDashboard()" class="px-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs sm:text-sm font-bold text-stone-800 focus:outline-none focus:border-amber-600" />
+            <input type="date" id="dashFecha" onchange="actualizarDashboard()" class="px-3 py-2 bg-emerald-50/70 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-bold text-slate-800 dark:text-white focus:outline-none focus:border-emerald-600" />
           </div>
 
-          <div class="grid grid-cols-3 gap-2 bg-stone-100 p-1 rounded-xl">
-            <button onclick="cambiarPeriodoDash('dia')" id="btnPeriodo-dia" class="py-2 rounded-lg text-xs font-extrabold bg-white text-amber-700 shadow-sm transition">
-              📅 Por Día
+          <div class="grid grid-cols-3 gap-2 bg-emerald-100/70 dark:bg-slate-800 p-1 rounded-xl">
+            <button onclick="cambiarPeriodoDash('semana')" id="btnPeriodo-semana" class="py-2 rounded-lg text-xs font-extrabold bg-white dark:bg-emerald-600 text-emerald-700 dark:text-white shadow-sm transition">
+              🗓️ Semana
             </button>
-            <button onclick="cambiarPeriodoDash('semana')" id="btnPeriodo-semana" class="py-2 rounded-lg text-xs font-extrabold text-stone-600 hover:text-stone-900 transition">
-              🗓️ Por Semana
+            <button onclick="cambiarPeriodoDash('dia')" id="btnPeriodo-dia" class="py-2 rounded-lg text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition">
+              📅 Día
             </button>
-            <button onclick="cambiarPeriodoDash('mes')" id="btnPeriodo-mes" class="py-2 rounded-lg text-xs font-extrabold text-stone-600 hover:text-stone-900 transition">
-              📆 Por Mes
+            <button onclick="cambiarPeriodoDash('mes')" id="btnPeriodo-mes" class="py-2 rounded-lg text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition">
+              📆 Mes
             </button>
           </div>
         </div>
 
-        <!-- Tarjeta Principal de Utilidad Real del Período -->
-        <div class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 text-white p-5 rounded-2xl shadow-md">
+        <!-- Tarjeta Principal de Ganancia Real -->
+        <div class="bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 dark:from-emerald-900 dark:via-emerald-800 dark:to-teal-900 text-white p-5 rounded-2xl shadow-md">
           <div class="flex items-center justify-between">
             <div>
-              <p id="tituloKpiUtilidad" class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">💰 Utilidad Neta (Ganancia del Día)</p>
+              <p id="tituloKpiUtilidad" class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">💰 Ganancia Neta de la Semana</p>
               <p id="kpiUtilidad" class="text-3xl font-extrabold mt-1">Q 0.00</p>
-              <p id="kpiUtilidadDetalle" class="text-xs text-emerald-200/90 mt-1">Ventas menos costo de mercadería vendida</p>
+              <p id="kpiUtilidadDetalle" class="text-xs text-emerald-50/90 mt-1">Ventas menos costo de mercadería</p>
             </div>
-            <div class="text-3xl bg-white/10 p-3 rounded-2xl">📈</div>
+            <div class="text-3xl bg-white/20 p-3 rounded-2xl">📈</div>
           </div>
         </div>
 
         <!-- Tarjetas KPI Secundarias -->
         <div class="grid grid-cols-2 gap-3">
-          <div class="bg-white p-4 rounded-2xl shadow-sm border border-stone-200">
-            <p id="tituloKpiVentas" class="text-[11px] font-bold uppercase text-stone-400">Ventas del Día</p>
-            <p id="kpiVentas" class="text-xl font-extrabold text-emerald-600 mt-1">Q 0.00</p>
-            <p id="kpiVentasCount" class="text-[11px] text-stone-500 mt-0.5">0 operaciones</p>
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800">
+            <p id="tituloKpiVentas" class="text-[11px] font-bold uppercase text-slate-400">Ventas Semana</p>
+            <p id="kpiVentas" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">Q 0.00</p>
+            <p id="kpiVentasCount" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">0 libras vendidas</p>
           </div>
 
-          <div class="bg-white p-4 rounded-2xl shadow-sm border border-stone-200">
-            <p id="tituloKpiCompras" class="text-[11px] font-bold uppercase text-stone-400">Compras del Día</p>
-            <p id="kpiCompras" class="text-xl font-extrabold text-amber-600 mt-1">Q 0.00</p>
-            <p id="kpiComprasCount" class="text-[11px] text-stone-500 mt-0.5">0 ingresos mercadería</p>
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800">
+            <p id="tituloKpiCompras" class="text-[11px] font-bold uppercase text-slate-400">Compras Semana</p>
+            <p id="kpiCompras" class="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">Q 0.00</p>
+            <p id="kpiComprasCount" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">0 libras compradas</p>
           </div>
 
-          <div class="bg-white p-4 rounded-2xl shadow-sm border border-stone-200">
-            <p class="text-[11px] font-bold uppercase text-stone-400">Flujo Caja Período</p>
-            <p id="kpiNeto" class="text-xl font-extrabold text-stone-900 mt-1">Q 0.00</p>
-            <p class="text-[11px] text-stone-500 mt-0.5">Entradas - Salidas</p>
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800">
+            <p class="text-[11px] font-bold uppercase text-slate-400">Balance Caja</p>
+            <p id="kpiNeto" class="text-xl font-extrabold text-slate-900 dark:text-white mt-1">Q 0.00</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Ventas - Compras</p>
           </div>
 
-          <div class="bg-white p-4 rounded-2xl shadow-sm border border-stone-200">
-            <p class="text-[11px] font-bold uppercase text-stone-400">Fiados por Cobrar</p>
-            <p id="kpiFiados" class="text-xl font-extrabold text-rose-600 mt-1">Q 0.00</p>
-            <p id="kpiFiadosCount" class="text-[11px] text-stone-500 mt-0.5">Total acumulado</p>
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800">
+            <p class="text-[11px] font-bold uppercase text-slate-400">Fiados Pendientes</p>
+            <p id="kpiFiados" class="text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">Q 0.00</p>
+            <p id="kpiFiadosCount" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Por cobrar</p>
           </div>
         </div>
 
-        <!-- =============================================================== -->
-        <!-- RANKING: PRODUCTOS MÁS VENDIDOS (DÓNDE CONVIENE INVERTIR)       -->
-        <!-- =============================================================== -->
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-amber-200 space-y-3">
+        <!-- RANKING: PRODUCTOS MÁS VENDIDOS (EN QUÉ INVERTIR) -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="text-base font-extrabold text-stone-900">🏆 Productos Más Vendidos</h2>
-              <p class="text-xs text-stone-500">Top productos del período para decidir en qué invertir</p>
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">🏆 Qué se Vende Más</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Para decidir en qué invertir más mercadería</p>
             </div>
-            <select id="criterioRanking" onchange="actualizarDashboard()" class="px-2.5 py-1.5 bg-amber-50 border border-amber-200 rounded-xl text-xs font-extrabold text-amber-900 focus:outline-none">
-              <option value="cantidad">Por Cantidad (Lb/U)</option>
+            <select id="criterioRanking" onchange="actualizarDashboard()" class="px-2.5 py-1.5 bg-emerald-50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-xs font-extrabold text-emerald-800 dark:text-emerald-300 focus:outline-none">
+              <option value="cantidad">Por Libras</option>
               <option value="ventas">Por Dinero (Q)</option>
-              <option value="utilidad">Por Ganancia (Q)</option>
+              <option value="utilidad">Por Ganancia</option>
             </select>
           </div>
 
           <div id="rankingMasVendidos" class="space-y-3 pt-1">
-            <p class="text-xs text-stone-400 text-center py-4">Registra ventas para ver el ranking de productos estrella.</p>
+            <p class="text-xs text-slate-400 text-center py-4">Registra tus ventas para ver los productos estrella.</p>
           </div>
         </div>
 
-        <!-- =============================================================== -->
-        <!-- INFORME DE VENTAS POR DÍA & DETALLE DEL PERÍODO                 -->
-        <!-- =============================================================== -->
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
+        <!-- INFORME DE VENTAS -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <h2 class="text-base font-extrabold text-stone-900">📤 Informe de Ventas por Día</h2>
-              <p class="text-xs text-stone-500">Toca un día para ver su resumen y detalle</p>
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">📤 Resumen de Ventas</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Libras vendidas y ganancia por fecha</p>
             </div>
-            <button onclick="cargarDatos()" class="text-xs font-bold text-amber-600 hover:underline">Actualizar</button>
+            <button onclick="cargarDatos()" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">Actualizar</button>
           </div>
 
-          <div id="tablaVentasPorDia" class="divide-y divide-stone-100">
-            <p class="text-xs text-stone-400 text-center py-4">Aún no hay ventas registradas.</p>
+          <div id="tablaVentasPorDia" class="divide-y divide-emerald-100 dark:divide-slate-800">
+            <p class="text-xs text-slate-400 text-center py-4">Aún no hay ventas registradas.</p>
           </div>
 
-          <div class="pt-2 border-t border-stone-100">
-            <h3 id="tituloDetalleVentasPeriodo" class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-2">Detalle de Ventas en Período Elegido</h3>
-            <div id="detalleVentasPeriodo" class="space-y-2 max-h-72 overflow-y-auto pr-1">
-              <p class="text-xs text-stone-400 text-center py-2">Sin ventas en este período.</p>
+          <div class="pt-2 border-t border-emerald-100 dark:border-slate-800">
+            <h3 id="tituloDetalleVentasPeriodo" class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Detalle de Ventas del Período</h3>
+            <div id="detalleVentasPeriodo" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+              <p class="text-xs text-slate-400 text-center py-2">Sin ventas en este período.</p>
             </div>
           </div>
         </div>
 
-        <!-- =============================================================== -->
-        <!-- INFORME DE COMPRAS POR DÍA & DETALLE DEL PERÍODO                -->
-        <!-- =============================================================== -->
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-base font-extrabold text-stone-900">📥 Informe de Compras por Día</h2>
-              <p class="text-xs text-stone-500">Inversión en mercadería por fecha</p>
-            </div>
+        <!-- INFORME DE COMPRAS -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">📥 Resumen de Compras</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Libras compradas e inversión por fecha</p>
           </div>
 
-          <div id="tablaComprasPorDia" class="divide-y divide-stone-100">
-            <p class="text-xs text-stone-400 text-center py-4">Cargando informe...</p>
+          <div id="tablaComprasPorDia" class="divide-y divide-emerald-100 dark:divide-slate-800">
+            <p class="text-xs text-slate-400 text-center py-4">Cargando compras...</p>
           </div>
 
-          <div class="pt-2 border-t border-stone-100">
-            <h3 id="tituloDetalleComprasPeriodo" class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-2">Detalle de Compras en Período Elegido</h3>
-            <div id="detalleComprasDia" class="space-y-2 max-h-72 overflow-y-auto pr-1">
-              <p class="text-xs text-stone-400 text-center py-2">Sin compras en este período.</p>
+          <div class="pt-2 border-t border-emerald-100 dark:border-slate-800">
+            <h3 id="tituloDetalleComprasPeriodo" class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Detalle de Compras del Período</h3>
+            <div id="detalleComprasDia" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+              <p class="text-xs text-slate-400 text-center py-2">Sin compras en este período.</p>
             </div>
           </div>
         </div>
@@ -339,69 +346,70 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- PESTAÑA 2: REGISTRAR MOVIMIENTO (VENTA / COMPRA / MERMA)            -->
+      <!-- PESTAÑA 2: REGISTRAR VENTA / COMPRA / MERMA                         -->
       <!-- =================================================================== -->
-      <section id="vista-movimientos" class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-4">
+      <section id="vista-movimientos" class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-lg font-extrabold text-stone-900">Registrar Movimiento</h2>
-          <span class="text-xs font-semibold text-stone-400">Stock y costos automáticos</span>
+          <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Registrar Movimiento</h2>
+          <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Fácil y rápido</span>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-stone-500 uppercase mb-1">Tipo</label>
-            <select id="movTipo" onchange="ajustarFormularioMovimiento()" class="w-full p-3 bg-stone-50 border border-stone-300 rounded-xl font-bold text-sm focus:outline-none focus:border-amber-600">
-              <option value="venta">🟠 Venta (Salida)</option>
-              <option value="compra" class="solo-admin">🟢 Compra (Entrada)</option>
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">¿Qué vas a anotar?</label>
+            <select id="movTipo" onchange="ajustarFormularioMovimiento()" class="w-full p-3 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl font-bold text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600">
+              <option value="venta">🟢 Venta (Salida)</option>
+              <option value="compra" class="solo-admin">📦 Compra (Entrada)</option>
               <option value="merma" class="solo-admin">⚪ Merma / Pérdida</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-stone-500 uppercase mb-1">Fecha</label>
-            <input type="date" id="movFecha" class="w-full p-3 bg-stone-50 border border-stone-300 rounded-xl font-bold text-sm focus:outline-none focus:border-amber-600" />
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Fecha</label>
+            <input type="date" id="movFecha" class="w-full p-3 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl font-bold text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-stone-500 uppercase mb-1">Producto</label>
-          <select id="movProducto" onchange="autocalcularTotal()" class="w-full p-3 bg-stone-50 border border-stone-300 rounded-xl font-bold text-sm focus:outline-none focus:border-amber-600">
+          <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Producto</label>
+          <select id="movProducto" onchange="autocalcularTotal()" class="w-full p-3 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl font-bold text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600">
             <option value="">Cargando productos...</option>
           </select>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-stone-500 uppercase mb-1">Cantidad (Lb / Unid)</label>
-            <input type="number" step="0.01" id="movCantidad" oninput="autocalcularTotal()" placeholder="Ej: 15.5" class="w-full p-3 bg-stone-50 border border-stone-300 rounded-xl font-bold text-sm focus:outline-none focus:border-amber-600" />
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Libras / Unidades</label>
+            <input type="number" step="0.01" id="movCantidad" oninput="autocalcularTotal()" placeholder="Ej: 15.5" class="w-full p-3 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl font-bold text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
           </div>
           <div id="grupoTotalQ">
-            <label class="block text-xs font-bold text-stone-500 uppercase mb-1">Total Q (Quetzales)</label>
-            <input type="number" step="0.01" id="movTotal" oninput="actualizarInfoCalculoMov()" placeholder="Ej: 250.00" class="w-full p-3 bg-stone-50 border border-stone-300 rounded-xl font-bold text-sm focus:outline-none focus:border-amber-600" />
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Total en Quetzales (Q)</label>
+            <input type="number" step="0.01" id="movTotal" oninput="actualizarInfoCalculoMov()" placeholder="Ej: 250.00" class="w-full p-3 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl font-bold text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
           </div>
         </div>
 
-        <div id="infoCalculoMov" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900"></div>
+        <!-- Sugerencia automática al comprar o ganancia al vender -->
+        <div id="infoCalculoMov" class="hidden p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-900 dark:text-emerald-200 space-y-1"></div>
 
         <div id="grupoPagoCliente" class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-stone-500 uppercase mb-1">Estado Pago</label>
-            <select id="movEstadoPago" class="w-full p-3 bg-stone-50 border border-stone-300 rounded-xl font-bold text-sm focus:outline-none focus:border-amber-600">
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Pago</label>
+            <select id="movEstadoPago" class="w-full p-3 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl font-bold text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600">
               <option value="pagado">✅ Pagado</option>
-              <option value="fiado">⏳ Fiado / Pendiente</option>
+              <option value="fiado">⏳ Fiado</option>
             </select>
           </div>
           <div>
-            <label id="labelClienteProv" class="block text-xs font-bold text-stone-500 uppercase mb-1">Cliente (Opcional)</label>
-            <input type="text" id="movClienteProv" placeholder="Ej: Doña Marta" class="w-full p-3 bg-stone-50 border border-stone-300 rounded-xl text-sm font-medium focus:outline-none focus:border-amber-600" />
+            <label id="labelClienteProv" class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Cliente (Opcional)</label>
+            <input type="text" id="movClienteProv" placeholder="Ej: Doña Marta" class="w-full p-3 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-stone-500 uppercase mb-1">Nota / Detalle (Opcional)</label>
-          <input type="text" id="movNota" placeholder="Ej: Pedido limpio sin piel, pago efectivo..." class="w-full p-3 bg-stone-50 border border-stone-300 rounded-xl text-sm focus:outline-none focus:border-amber-600" />
+          <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Nota (Opcional)</label>
+          <input type="text" id="movNota" placeholder="Ej: Cierre de semana..." class="w-full p-3 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
         </div>
 
-        <button onclick="guardarMovimiento()" id="btnGuardarMov" class="w-full py-3.5 bg-gradient-to-r from-amber-600 to-orange-500 hover:from-amber-700 hover:to-orange-600 active:scale-[0.99] text-white font-extrabold rounded-xl shadow-md transition">
+        <button onclick="guardarMovimiento()" id="btnGuardarMov" class="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-extrabold rounded-xl shadow-md transition">
           Guardar Movimiento
         </button>
       </section>
@@ -410,20 +418,20 @@
       <!-- PESTAÑA 3: MANTENEDOR DE PRODUCTOS, PRECIOS Y STOCK                 -->
       <!-- =================================================================== -->
       <section id="vista-stock" class="hidden space-y-5">
-        <div class="solo-admin bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
+        <div class="solo-admin bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-base font-extrabold text-stone-900">➕ Nuevo Producto en Catálogo</h2>
-            <span class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">Mantenedor</span>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">➕ Agregar Nuevo Producto</h2>
+            <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded-md">Catálogo</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Nombre</label>
-              <input type="text" id="prodNombre" placeholder="Ej: Pechuga Especial" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-bold focus:outline-none focus:border-amber-600" />
+              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Nombre</label>
+              <input type="text" id="prodNombre" placeholder="Ej: Pechuga Especial" class="w-full p-2.5 bg-emerald-50/40 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Categoría</label>
-              <select id="prodCategoria" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-bold focus:outline-none focus:border-amber-600">
+              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Categoría</label>
+              <select id="prodCategoria" class="w-full p-2.5 bg-emerald-50/40 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600">
                 <option value="Pollo">Pollo</option>
                 <option value="Embutidos y Lácteos">Embutidos y Lácteos</option>
                 <option value="Acompañamientos">Acompañamientos</option>
@@ -434,40 +442,42 @@
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div>
-              <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Costo (Q)</label>
-              <input type="number" step="0.01" id="prodCosto" placeholder="0.00" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-bold focus:outline-none focus:border-amber-600" />
+              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Costo (Q)</label>
+              <input type="number" step="0.01" id="prodCosto" oninput="sugerirPrecioNuevoProd()" placeholder="0.00" class="w-full p-2.5 bg-emerald-50/40 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Precio Venta (Q)</label>
-              <input type="number" step="0.01" id="prodPrecio" placeholder="0.00" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-bold focus:outline-none focus:border-amber-600" />
+              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Precio Venta</label>
+              <input type="number" step="0.01" id="prodPrecio" placeholder="0.00" class="w-full p-2.5 bg-emerald-50/40 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Stock Inicial</label>
-              <input type="number" step="0.01" id="prodStockInicial" value="0" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-bold focus:outline-none focus:border-amber-600" />
+              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Stock Inicial</label>
+              <input type="number" step="0.01" id="prodStockInicial" value="0" class="w-full p-2.5 bg-emerald-50/40 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Alerta Mín.</label>
-              <input type="number" step="0.5" id="prodMinimo" value="5" class="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-bold focus:outline-none focus:border-amber-600" />
+              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Alerta Mín.</label>
+              <input type="number" step="0.5" id="prodMinimo" value="5" class="w-full p-2.5 bg-emerald-50/40 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
             </div>
           </div>
 
-          <button onclick="crearProducto()" id="btnCrearProd" class="w-full py-3 bg-stone-900 hover:bg-stone-800 text-white font-bold text-sm rounded-xl transition">
+          <p id="textoSugNuevoProd" class="hidden text-[11px] font-bold text-emerald-700 dark:text-emerald-400"></p>
+
+          <button onclick="crearProducto()" id="btnCrearProd" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl transition">
             Guardar Nuevo Producto
           </button>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <h2 class="text-base font-extrabold text-stone-900">Catálogo, Precios y Stock</h2>
-              <p class="text-xs text-stone-500">Toca ✏️ para poner precio de venta, costo o ajustar stock</p>
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Tus Productos y Precios</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Toca ✏️ para editar precio de venta o stock</p>
             </div>
-            <button onclick="cargarDatos()" class="text-xs font-bold text-amber-600 hover:underline">Actualizar</button>
+            <button onclick="cargarDatos()" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">Actualizar</button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input type="text" id="buscarProdInput" oninput="renderizarProductos()" placeholder="🔍 Buscar producto..." class="w-full px-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-600" />
-            <select id="filtroCatProd" onchange="renderizarProductos()" class="w-full px-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs font-bold focus:outline-none focus:border-amber-600">
+            <input type="text" id="buscarProdInput" oninput="renderizarProductos()" placeholder="🔍 Buscar producto..." class="w-full px-3 py-2 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
+            <select id="filtroCatProd" onchange="renderizarProductos()" class="w-full px-3 py-2 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600">
               <option value="todas">Todas las categorías</option>
               <option value="Pollo">Pollo</option>
               <option value="Embutidos y Lácteos">Embutidos y Lácteos</option>
@@ -476,8 +486,8 @@
             </select>
           </div>
 
-          <div id="listaStock" class="divide-y divide-stone-100">
-            <p class="text-xs text-stone-400 text-center py-4">Cargando catálogo...</p>
+          <div id="listaStock" class="divide-y divide-emerald-100 dark:divide-slate-800">
+            <p class="text-xs text-slate-400 text-center py-4">Cargando catálogo...</p>
           </div>
         </div>
       </section>
@@ -485,10 +495,10 @@
       <!-- =================================================================== -->
       <!-- PESTAÑA 4: HISTORIAL DE MOVIMIENTOS                                 -->
       <!-- =================================================================== -->
-      <section id="vista-historial" class="hidden bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-4">
+      <section id="vista-historial" class="hidden bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-4">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-base font-extrabold text-stone-900">Historial Reciente</h2>
-          <select id="filtroHistorial" onchange="renderizarHistorial()" class="px-2.5 py-1.5 bg-stone-50 border border-stone-300 rounded-lg text-xs font-bold">
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Historial</h2>
+          <select id="filtroHistorial" onchange="renderizarHistorial()" class="px-2.5 py-1.5 bg-emerald-50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-800 dark:text-white">
             <option value="todos">Todos</option>
             <option value="venta">Solo Ventas</option>
             <option value="compra">Solo Compras</option>
@@ -497,33 +507,46 @@
           </select>
         </div>
         <div id="listaHistorial" class="space-y-3">
-          <p class="text-xs text-stone-400 text-center py-4">Cargando movimientos...</p>
+          <p class="text-xs text-slate-400 text-center py-4">Cargando movimientos...</p>
         </div>
       </section>
 
       <!-- =================================================================== -->
-      <!-- PESTAÑA 5: PANEL ADMINISTRACIÓN & RESPALDOS (SOLO ADMIN)            -->
+      <!-- PESTAÑA 5: AJUSTES, TEMA & RESPALDOS (SOLO ADMIN)                   -->
       <!-- =================================================================== -->
       <section id="vista-admin" class="solo-admin hidden space-y-5">
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
-          <h2 class="text-base font-extrabold text-stone-900">🔐 Seguridad PIN de Administrador</h2>
-          <p class="text-xs text-stone-500">Cambia el PIN numérico para entrar como Admin (por defecto es 1234).</p>
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">🎨 Apariencia de la App</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Elige entre Verde Claro suave o Modo Oscuro para descansar la vista.</p>
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="establecerTema('claro')" class="py-3 px-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-extrabold text-xs shadow-sm">
+              🌿 Verde Claro
+            </button>
+            <button onclick="establecerTema('oscuro')" class="py-3 px-4 rounded-xl border border-slate-700 bg-slate-900 text-white font-extrabold text-xs shadow-sm">
+              🌙 Modo Oscuro
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">🔐 PIN de Administrador</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Cambia tu clave numérica (por defecto es 1234).</p>
           <div class="flex gap-2">
-            <input type="password" inputmode="numeric" id="nuevoPinAdmin" placeholder="Nuevo PIN (4 a 6 dígitos)" class="flex-1 p-3 bg-stone-50 border border-stone-300 rounded-xl text-sm font-bold focus:outline-none focus:border-amber-600" />
-            <button onclick="cambiarPinAdmin()" class="px-4 py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl">
+            <input type="password" inputmode="numeric" id="nuevoPinAdmin" placeholder="Nuevo PIN (4 a 6 dígitos)" class="flex-1 p-3 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
+            <button onclick="cambiarPinAdmin()" class="px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl">
               Guardar PIN
             </button>
           </div>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
-          <h2 class="text-base font-extrabold text-stone-900">📥 Exportar Reportes y Respaldo</h2>
-          <p class="text-xs text-stone-500">Descarga tus movimientos con costos y utilidades para abrir en Excel o guardar respaldo.</p>
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">📥 Descargar Excel y Respaldo</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Exporta tus ventas, compras y utilidades en Excel (CSV) o respaldo JSON.</p>
           <div class="grid grid-cols-2 gap-3">
             <button onclick="exportarCSV()" class="py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm">
-              📊 Descargar Excel (CSV)
+              📊 Excel (CSV)
             </button>
-            <button onclick="exportarJSON()" class="py-3 px-4 bg-stone-800 hover:bg-stone-900 text-white font-bold text-xs rounded-xl shadow-sm">
+            <button onclick="exportarJSON()" class="py-3 px-4 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl shadow-sm">
               💾 Respaldo JSON
             </button>
           </div>
@@ -535,7 +558,7 @@
 
   <script>
     // =========================================================================
-    // CONEXIÓN POSTGRESQL (SUPABASE) — POLLERÍA ZURI v2.2
+    // CONEXIÓN POSTGRESQL (SUPABASE) — POLLERÍA ZURI v2.3
     // =========================================================================
     const SUPABASE_URL = 'https://hvatnhfayqxvscybgbgb.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_gwt43thYLY9oyzQZg8HAlw_88Ux5Ic_';
@@ -546,12 +569,44 @@
     let productosCache = [];
     let movimientosCache = [];
     let pinActualAdmin = '1234';
-    let periodoDash = 'dia'; // 'dia' | 'semana' | 'mes'
+    let periodoDash = 'semana'; // Por defecto Semana (flujo de trabajo de Lesly)
     let sesionActual = JSON.parse(localStorage.getItem('zuri_sesion') || 'null');
 
     const hoyISO = new Date().toISOString().split('T')[0];
     document.getElementById('movFecha').value = hoyISO;
     document.getElementById('dashFecha').value = hoyISO;
+
+    // -------------------------------------------------------------------------
+    // 0. GESTIÓN DE TEMA: VERDE CLARO / MODO OSCURO
+    // -------------------------------------------------------------------------
+    function aplicarTemaGuardado() {
+      const tema = localStorage.getItem('zuri_tema') || 'claro';
+      establecerTema(tema);
+    }
+
+    function establecerTema(tema) {
+      const html = document.documentElement;
+      const esOscuro = tema === 'oscuro';
+      if (esOscuro) {
+        html.classList.add('dark');
+      } else {
+        html.classList.remove('dark');
+      }
+      localStorage.setItem('zuri_tema', tema);
+
+      const etiqueta = esOscuro ? '🌿 Claro' : '🌙 Oscuro';
+      const b1 = document.getElementById('btnTemaHeader');
+      const b2 = document.getElementById('btnTemaLogin');
+      if (b1) b1.textContent = etiqueta;
+      if (b2) b2.textContent = etiqueta;
+    }
+
+    function alternarTema() {
+      const esOscuro = document.documentElement.classList.contains('dark');
+      establecerTema(esOscuro ? 'claro' : 'oscuro');
+    }
+
+    aplicarTemaGuardado();
 
     // -------------------------------------------------------------------------
     // 1. GESTIÓN DE LOGIN Y ROLES
@@ -563,7 +618,7 @@
 
     async function ingresarAdmin() {
       const pinIngresado = document.getElementById('loginPin').value.trim();
-      const nombre = document.getElementById('loginNombre').value.trim() || 'Lesly (Admin)';
+      const nombre = document.getElementById('loginNombre').value.trim() || 'Lesly';
       const errEl = document.getElementById('loginError');
 
       await cargarPinDesdeNube();
@@ -620,7 +675,7 @@
       if (error) return alert('Error al guardar PIN: ' + error.message);
       pinActualAdmin = nuevo;
       document.getElementById('nuevoPinAdmin').value = '';
-      alert('PIN de Administrador actualizado correctamente.');
+      alert('PIN actualizado correctamente.');
     }
 
     // -------------------------------------------------------------------------
@@ -633,8 +688,8 @@
         const btn = document.getElementById(`tab-${t}`);
         if (vista) vista.classList.add('hidden');
         if (btn) {
-          btn.classList.remove('border-amber-600', 'text-amber-700');
-          btn.classList.add('border-transparent', 'text-stone-500');
+          btn.classList.remove('border-emerald-600', 'text-emerald-700', 'dark:text-emerald-400');
+          btn.classList.add('border-transparent', 'text-slate-500', 'dark:text-slate-400');
         }
       });
 
@@ -642,8 +697,8 @@
       const btnActivo = document.getElementById(`tab-${tab}`);
       if (vistaActiva) vistaActiva.classList.remove('hidden');
       if (btnActivo) {
-        btnActivo.classList.remove('border-transparent', 'text-stone-500');
-        btnActivo.classList.add('border-amber-600', 'text-amber-700');
+        btnActivo.classList.remove('border-transparent', 'text-slate-500', 'dark:text-slate-400');
+        btnActivo.classList.add('border-emerald-600', 'text-emerald-700', 'dark:text-emerald-400');
       }
     }
 
@@ -661,13 +716,13 @@
 
       if (errProd) {
         console.error(errProd);
-        badge.textContent = 'Error BD';
-        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-600 text-white whitespace-nowrap';
+        badge.textContent = 'Sin Red';
+        badge.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-red-600 text-white whitespace-nowrap';
         return;
       }
 
       badge.textContent = 'En Línea';
-      badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white whitespace-nowrap';
+      badge.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-900/40 dark:bg-emerald-900/60 text-white whitespace-nowrap';
 
       productosCache = productos || [];
       renderizarProductos();
@@ -690,41 +745,32 @@
     }
 
     // -------------------------------------------------------------------------
-    // 4. ALERTAS DE STOCK INTELIGENTES
+    // 4. CONTADOR DISCRETO DE STOCK BAJO (SIN INVADIR LA PANTALLA)
     // -------------------------------------------------------------------------
     function evaluarAlertasStock() {
       const criticos = productosCache.filter(p => Number(p.stock) <= Number(p.stock_minimo || 5));
-      const banner = document.getElementById('bannerAlertas');
-      const texto = document.getElementById('textoAlertas');
       const badgeTab = document.getElementById('contadorAlertasTab');
+      if (!badgeTab) return;
 
       if (criticos.length === 0) {
-        banner.classList.add('hidden');
         badgeTab.classList.add('hidden');
-        return;
+      } else {
+        badgeTab.textContent = criticos.length;
+        badgeTab.classList.remove('hidden');
       }
-
-      badgeTab.textContent = criticos.length;
-      badgeTab.classList.remove('hidden');
-      banner.classList.remove('hidden');
-
-      texto.innerHTML = criticos.map(p => {
-        const st = Number(p.stock);
-        return `<span class="inline-block bg-red-100 px-2 py-0.5 rounded mr-1.5 mb-1 font-bold">${p.nombre}: ${st.toFixed(1)} (mín ${p.stock_minimo || 5})</span>`;
-      }).join('');
     }
 
     // -------------------------------------------------------------------------
-    // 5. DASHBOARD DE VENTAS (DÍA / SEMANA / MES), RANKING & INFORMES
+    // 5. DASHBOARD SEMANAL / DIARIO / MENSUAL & RANKING DE VENTAS
     // -------------------------------------------------------------------------
     function cambiarPeriodoDash(nuevoPeriodo) {
       periodoDash = nuevoPeriodo;
-      ['dia', 'semana', 'mes'].forEach(p => {
+      ['semana', 'dia', 'mes'].forEach(p => {
         const btn = document.getElementById(`btnPeriodo-${p}`);
         if (p === nuevoPeriodo) {
-          btn.className = 'py-2 rounded-lg text-xs font-extrabold bg-white text-amber-700 shadow-sm transition';
+          btn.className = 'py-2 rounded-lg text-xs font-extrabold bg-white dark:bg-emerald-600 text-emerald-700 dark:text-white shadow-sm transition';
         } else {
-          btn.className = 'py-2 rounded-lg text-xs font-extrabold text-stone-600 hover:text-stone-900 transition';
+          btn.className = 'py-2 rounded-lg text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition';
         }
       });
       actualizarDashboard();
@@ -735,20 +781,19 @@
         return { inicio: fechaBaseISO, fin: fechaBaseISO, etiqueta: `Día: ${fechaBaseISO}` };
       }
       if (tipoPeriodo === 'mes') {
-        const prefijoMes = fechaBaseISO.slice(0, 7); // YYYY-MM
-        return { inicio: `${prefijoMes}-01`, fin: `${prefijoMes}-31`, etiqueta: `Mes completo: ${prefijoMes}` };
+        const prefijoMes = fechaBaseISO.slice(0, 7);
+        return { inicio: `${prefijoMes}-01`, fin: `${prefijoMes}-31`, etiqueta: `Mes: ${prefijoMes}` };
       }
-      // Semana (Lunes a Domingo de la fecha seleccionada)
       const [y, m, d] = fechaBaseISO.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
-      const diaSem = dt.getDay(); // 0=Dom, 1=Lun...
+      const diaSem = dt.getDay();
       const diffLunes = diaSem === 0 ? -6 : 1 - diaSem;
       const lunes = new Date(y, m - 1, d + diffLunes);
       const domingo = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 6);
       const fmt = (obj) => `${obj.getFullYear()}-${String(obj.getMonth() + 1).padStart(2, '0')}-${String(obj.getDate()).padStart(2, '0')}`;
       const ini = fmt(lunes);
       const fin = fmt(domingo);
-      return { inicio: ini, fin: fin, etiqueta: `Semana: ${ini} al ${fin}` };
+      return { inicio: ini, fin: fin, etiqueta: `Semana del ${ini} al ${fin}` };
     }
 
     function actualizarDashboard() {
@@ -757,8 +802,8 @@
 
       document.getElementById('subtituloPeriodo').textContent = rango.etiqueta;
 
-      const sufijoTitulo = periodoDash === 'dia' ? 'del Día' : (periodoDash === 'semana' ? 'de la Semana' : 'del Mes');
-      document.getElementById('tituloKpiUtilidad').textContent = `💰 Utilidad Neta (Ganancia ${sufijoTitulo})`;
+      const sufijoTitulo = periodoDash === 'semana' ? 'de la Semana' : (periodoDash === 'dia' ? 'del Día' : 'del Mes');
+      document.getElementById('tituloKpiUtilidad').textContent = `💰 Ganancia Neta ${sufijoTitulo}`;
       document.getElementById('tituloKpiVentas').textContent = `Ventas ${sufijoTitulo}`;
       document.getElementById('tituloKpiCompras').textContent = `Compras ${sufijoTitulo}`;
 
@@ -769,11 +814,12 @@
       const todosFiados = movimientosCache.filter(m => m.tipo === 'venta' && m.estado_pago === 'fiado');
 
       const sumVentas = ventasPer.reduce((acc, m) => acc + Number(m.total_q || 0), 0);
+      const lbsVentas = ventasPer.reduce((acc, m) => acc + Number(m.cantidad || 0), 0);
       const sumCompras = comprasPer.reduce((acc, m) => acc + Number(m.total_q || 0), 0);
+      const lbsCompras = comprasPer.reduce((acc, m) => acc + Number(m.cantidad || 0), 0);
       const sumFiados = todosFiados.reduce((acc, m) => acc + Number(m.total_q || 0), 0);
       const netoCaja = sumVentas - sumCompras;
 
-      // Utilidad neta del período
       let costoVendidoPer = 0;
       ventasPer.forEach(v => {
         const costoUnit = Number(v.costo_unitario) > 0
@@ -786,44 +832,39 @@
       document.getElementById('kpiUtilidad').textContent = `Q ${utilidadPer.toFixed(2)}`;
       document.getElementById('kpiUtilidadDetalle').textContent = sumVentas > 0
         ? `Ventas: Q ${sumVentas.toFixed(2)} · Costo mercadería: Q ${costoVendidoPer.toFixed(2)}`
-        : 'Registra ventas en este período para ver tu ganancia neta';
+        : 'Anota tus ventas de la semana para ver tu ganancia';
 
       document.getElementById('kpiVentas').textContent = `Q ${sumVentas.toFixed(2)}`;
-      document.getElementById('kpiVentasCount').textContent = `${ventasPer.length} ventas`;
+      document.getElementById('kpiVentasCount').textContent = `${lbsVentas.toFixed(1)} libras vendidas`;
 
       document.getElementById('kpiCompras').textContent = `Q ${sumCompras.toFixed(2)}`;
-      document.getElementById('kpiComprasCount').textContent = `${comprasPer.length} compras`;
+      document.getElementById('kpiComprasCount').textContent = `${lbsCompras.toFixed(1)} libras compradas`;
 
       const kpiNeto = document.getElementById('kpiNeto');
       kpiNeto.textContent = `Q ${netoCaja.toFixed(2)}`;
-      kpiNeto.className = `text-xl font-extrabold mt-1 ${netoCaja >= 0 ? 'text-stone-900' : 'text-red-600'}`;
+      kpiNeto.className = `text-xl font-extrabold mt-1 ${netoCaja >= 0 ? 'text-slate-900 dark:text-white' : 'text-red-600 dark:text-red-400'}`;
 
       document.getElementById('kpiFiados').textContent = `Q ${sumFiados.toFixed(2)}`;
-      document.getElementById('kpiFiadosCount').textContent = `${todosFiados.length} cuentas pendientes`;
+      document.getElementById('kpiFiadosCount').textContent = `${todosFiados.length} cuentas`;
 
-      // -----------------------------------------------------------------------
-      // RANKING DE PRODUCTOS MÁS VENDIDOS (PARA DECIDIR EN QUÉ INVERTIR)
-      // -----------------------------------------------------------------------
+      // Ranking de productos más vendidos
       const criterio = document.getElementById('criterioRanking').value;
       const mapaProd = {};
 
       ventasPer.forEach(v => {
         const nombreP = v.productos ? v.productos.nombre : 'Producto';
-        const catP = v.productos ? v.productos.categoria : '';
         if (!mapaProd[nombreP]) {
-          mapaProd[nombreP] = { nombre: nombreP, categoria: catP, cantidad: 0, ventasQ: 0, utilidadQ: 0, ops: 0 };
+          mapaProd[nombreP] = { nombre: nombreP, cantidad: 0, ventasQ: 0, utilidadQ: 0 };
         }
         const cant = Number(v.cantidad || 0);
         const totQ = Number(v.total_q || 0);
         const cUnit = Number(v.costo_unitario) > 0
           ? Number(v.costo_unitario)
           : (v.productos ? Number(v.productos.costo_compra || 0) : 0);
-        const util = totQ - (cUnit * cant);
 
         mapaProd[nombreP].cantidad += cant;
         mapaProd[nombreP].ventasQ += totQ;
-        mapaProd[nombreP].utilidadQ += util;
-        mapaProd[nombreP].ops += 1;
+        mapaProd[nombreP].utilidadQ += (totQ - (cUnit * cant));
       });
 
       const listaRanking = Object.values(mapaProd).sort((a, b) => {
@@ -834,47 +875,45 @@
 
       const contenedorRanking = document.getElementById('rankingMasVendidos');
       if (listaRanking.length === 0) {
-        contenedorRanking.innerHTML = '<p class="text-xs text-stone-400 text-center py-4">No hay ventas en este período. Cambia a Semana/Mes o registra ventas para ver qué se vende más.</p>';
+        contenedorRanking.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Aún no hay ventas en este período.</p>';
       } else {
         const maxValor = Math.max(...listaRanking.map(item =>
           criterio === 'ventas' ? item.ventasQ : (criterio === 'utilidad' ? Math.max(0, item.utilidadQ) : item.cantidad)
         ), 1);
 
-        contenedorRanking.innerHTML = listaRanking.slice(0, 10).map((item, idx) => {
+        contenedorRanking.innerHTML = listaRanking.slice(0, 8).map((item, idx) => {
           const valActual = criterio === 'ventas' ? item.ventasQ : (criterio === 'utilidad' ? Math.max(0, item.utilidadQ) : item.cantidad);
           const pctBarra = Math.max(8, Math.round((valActual / maxValor) * 100));
           const medalla = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
 
           return `
-            <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/80 space-y-1.5">
+            <div class="p-3 rounded-xl bg-emerald-50/60 dark:bg-slate-800/70 border border-emerald-200/70 dark:border-slate-700 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <span class="text-sm font-extrabold">${medalla}</span>
                   <div>
-                    <p class="text-xs font-extrabold text-stone-900">${item.nombre}</p>
-                    <p class="text-[11px] text-stone-500">${item.ops} ventas · Total vendido: Q ${item.ventasQ.toFixed(2)}</p>
+                    <p class="text-xs font-extrabold text-slate-900 dark:text-white">${item.nombre}</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Vendido: Q ${item.ventasQ.toFixed(2)}</p>
                   </div>
                 </div>
                 <div class="text-right">
-                  <p class="text-xs font-extrabold text-amber-700">${item.cantidad.toFixed(1)} lb/u</p>
-                  <p class="text-[11px] font-bold ${item.utilidadQ >= 0 ? 'text-emerald-700' : 'text-red-600'}">Gana: Q ${item.utilidadQ.toFixed(2)}</p>
+                  <p class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">${item.cantidad.toFixed(1)} lb</p>
+                  <p class="text-[11px] font-bold text-teal-700 dark:text-teal-300">Gana: Q ${item.utilidadQ.toFixed(2)}</p>
                 </div>
               </div>
-              <div class="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
-                <div class="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full" style="width: ${pctBarra}%"></div>
+              <div class="w-full h-2 bg-emerald-200/70 dark:bg-slate-700 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full" style="width: ${pctBarra}%"></div>
               </div>
             </div>
           `;
         }).join('');
       }
 
-      // -----------------------------------------------------------------------
-      // INFORME AGRUPADO DE VENTAS POR DÍA & DETALLE DEL PERÍODO
-      // -----------------------------------------------------------------------
+      // Informe agrupado de Ventas por fecha
       const todasVentas = movimientosCache.filter(m => m.tipo === 'venta');
       const ventasPorDia = {};
       todasVentas.forEach(v => {
-        if (!ventasPorDia[v.fecha]) ventasPorDia[v.fecha] = { total: 0, items: 0, libras: 0, utilidad: 0 };
+        if (!ventasPorDia[v.fecha]) ventasPorDia[v.fecha] = { total: 0, libras: 0, utilidad: 0 };
         const cant = Number(v.cantidad || 0);
         const totQ = Number(v.total_q || 0);
         const cUnit = Number(v.costo_unitario) > 0
@@ -882,27 +921,26 @@
           : (v.productos ? Number(v.productos.costo_compra || 0) : 0);
 
         ventasPorDia[v.fecha].total += totQ;
-        ventasPorDia[v.fecha].items += 1;
         ventasPorDia[v.fecha].libras += cant;
         ventasPorDia[v.fecha].utilidad += (totQ - (cUnit * cant));
       });
 
-      const fechasVentasOrd = Object.keys(ventasPorDia).sort((a, b) => b.localeCompare(a)).slice(0, 14);
+      const fechasVentasOrd = Object.keys(ventasPorDia).sort((a, b) => b.localeCompare(a)).slice(0, 12);
       const tablaVentasEl = document.getElementById('tablaVentasPorDia');
 
       if (fechasVentasOrd.length === 0) {
-        tablaVentasEl.innerHTML = '<p class="text-xs text-stone-400 text-center py-4">Aún no hay ventas registradas.</p>';
+        tablaVentasEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Aún no hay ventas registradas.</p>';
       } else {
         tablaVentasEl.innerHTML = fechasVentasOrd.map(f => {
           const info = ventasPorDia[f];
           const dentroRango = f >= rango.inicio && f <= rango.fin;
           return `
-            <div onclick="document.getElementById('dashFecha').value='${f}'; actualizarDashboard();" class="py-2.5 px-2 rounded-xl flex items-center justify-between cursor-pointer hover:bg-emerald-50/70 transition ${dentroRango ? 'bg-emerald-50/80 border border-emerald-200' : ''}">
+            <div onclick="document.getElementById('dashFecha').value='${f}'; actualizarDashboard();" class="py-2.5 px-2.5 rounded-xl flex items-center justify-between cursor-pointer hover:bg-emerald-50 dark:hover:bg-slate-800 transition ${dentroRango ? 'bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800' : ''}">
               <div>
-                <p class="text-xs font-extrabold text-stone-800">${f}</p>
-                <p class="text-[11px] text-stone-500">${info.items} ventas · ${info.libras.toFixed(1)} lb/u · <span class="text-teal-700 font-bold">Gana: Q ${info.utilidad.toFixed(2)}</span></p>
+                <p class="text-xs font-extrabold text-slate-800 dark:text-slate-200">${f}</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">${info.libras.toFixed(1)} lb · <span class="text-emerald-700 dark:text-emerald-400 font-bold">Gana: Q ${info.utilidad.toFixed(2)}</span></p>
               </div>
-              <span class="text-sm font-extrabold text-emerald-700">Q ${info.total.toFixed(2)}</span>
+              <span class="text-sm font-extrabold text-emerald-700 dark:text-emerald-400">Q ${info.total.toFixed(2)}</span>
             </div>
           `;
         }).join('');
@@ -911,7 +949,7 @@
       document.getElementById('tituloDetalleVentasPeriodo').textContent = `Detalle de Ventas (${rango.etiqueta})`;
       const detVentasEl = document.getElementById('detalleVentasPeriodo');
       if (ventasPer.length === 0) {
-        detVentasEl.innerHTML = '<p class="text-xs text-stone-400 text-center py-2">No hubo ventas en este período.</p>';
+        detVentasEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">Sin ventas en este período.</p>';
       } else {
         detVentasEl.innerHTML = ventasPer.map(v => {
           const cUnit = Number(v.costo_unitario) > 0
@@ -919,45 +957,42 @@
             : (v.productos ? Number(v.productos.costo_compra || 0) : 0);
           const gan = Number(v.total_q) - (cUnit * Number(v.cantidad));
           return `
-            <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-100 flex items-center justify-between text-xs">
+            <div class="p-2.5 rounded-xl bg-emerald-50/40 dark:bg-slate-800/60 border border-emerald-100 dark:border-slate-800 flex items-center justify-between text-xs">
               <div>
-                <p class="font-bold text-stone-800">${v.productos ? v.productos.nombre : 'Producto'} (${Number(v.cantidad).toFixed(2)} lb/u)</p>
-                <p class="text-stone-500">${v.fecha} · Gana: <span class="text-teal-700 font-bold">Q ${gan.toFixed(2)}</span> ${v.cliente_proveedor ? '· Cli: ' + v.cliente_proveedor : ''} ${v.estado_pago === 'fiado' ? '· ⏳ FIADO' : ''}</p>
+                <p class="font-bold text-slate-800 dark:text-slate-200">${v.productos ? v.productos.nombre : 'Producto'} (${Number(v.cantidad).toFixed(1)} lb)</p>
+                <p class="text-slate-500 dark:text-slate-400">${v.fecha} · Gana: <span class="text-emerald-700 dark:text-emerald-400 font-bold">Q ${gan.toFixed(2)}</span> ${v.cliente_proveedor ? '· ' + v.cliente_proveedor : ''}</p>
               </div>
-              <span class="font-extrabold text-emerald-700">Q ${Number(v.total_q).toFixed(2)}</span>
+              <span class="font-extrabold text-emerald-700 dark:text-emerald-400">Q ${Number(v.total_q).toFixed(2)}</span>
             </div>
           `;
         }).join('');
       }
 
-      // -----------------------------------------------------------------------
-      // INFORME AGRUPADO DE COMPRAS POR DÍA & DETALLE DEL PERÍODO
-      // -----------------------------------------------------------------------
+      // Informe agrupado de Compras por fecha
       const todasCompras = movimientosCache.filter(m => m.tipo === 'compra');
       const comprasPorDia = {};
       todasCompras.forEach(c => {
-        if (!comprasPorDia[c.fecha]) comprasPorDia[c.fecha] = { total: 0, items: 0, libras: 0 };
+        if (!comprasPorDia[c.fecha]) comprasPorDia[c.fecha] = { total: 0, libras: 0 };
         comprasPorDia[c.fecha].total += Number(c.total_q || 0);
-        comprasPorDia[c.fecha].items += 1;
         comprasPorDia[c.fecha].libras += Number(c.cantidad || 0);
       });
 
-      const fechasComprasOrd = Object.keys(comprasPorDia).sort((a, b) => b.localeCompare(a)).slice(0, 14);
+      const fechasComprasOrd = Object.keys(comprasPorDia).sort((a, b) => b.localeCompare(a)).slice(0, 12);
       const contenedorTablaCompras = document.getElementById('tablaComprasPorDia');
 
       if (fechasComprasOrd.length === 0) {
-        contenedorTablaCompras.innerHTML = '<p class="text-xs text-stone-400 text-center py-4">Aún no hay compras registradas.</p>';
+        contenedorTablaCompras.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Aún no hay compras registradas.</p>';
       } else {
         contenedorTablaCompras.innerHTML = fechasComprasOrd.map(f => {
           const info = comprasPorDia[f];
           const dentroRango = f >= rango.inicio && f <= rango.fin;
           return `
-            <div onclick="document.getElementById('dashFecha').value='${f}'; actualizarDashboard();" class="py-2.5 px-2 rounded-xl flex items-center justify-between cursor-pointer hover:bg-amber-50/70 transition ${dentroRango ? 'bg-amber-50 border border-amber-200' : ''}">
+            <div onclick="document.getElementById('dashFecha').value='${f}'; actualizarDashboard();" class="py-2.5 px-2.5 rounded-xl flex items-center justify-between cursor-pointer hover:bg-amber-50/70 dark:hover:bg-slate-800 transition ${dentroRango ? 'bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60' : ''}">
               <div>
-                <p class="text-xs font-extrabold text-stone-800">${f}</p>
-                <p class="text-[11px] text-stone-500">${info.items} compras · ${info.libras.toFixed(1)} lb/u ingresadas</p>
+                <p class="text-xs font-extrabold text-slate-800 dark:text-slate-200">${f}</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">${info.libras.toFixed(1)} lb compradas</p>
               </div>
-              <span class="text-sm font-extrabold text-amber-700">Q ${info.total.toFixed(2)}</span>
+              <span class="text-sm font-extrabold text-amber-700 dark:text-amber-400">Q ${info.total.toFixed(2)}</span>
             </div>
           `;
         }).join('');
@@ -966,17 +1001,17 @@
       document.getElementById('tituloDetalleComprasPeriodo').textContent = `Detalle de Compras (${rango.etiqueta})`;
       const detCompras = document.getElementById('detalleComprasDia');
       if (comprasPer.length === 0) {
-        detCompras.innerHTML = '<p class="text-xs text-stone-400 text-center py-2">No hubo compras en este período.</p>';
+        detCompras.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">Sin compras en este período.</p>';
       } else {
         detCompras.innerHTML = comprasPer.map(c => {
           const cUnit = Number(c.cantidad) > 0 ? (Number(c.total_q) / Number(c.cantidad)) : 0;
           return `
-            <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-100 flex items-center justify-between text-xs">
+            <div class="p-2.5 rounded-xl bg-emerald-50/40 dark:bg-slate-800/60 border border-emerald-100 dark:border-slate-800 flex items-center justify-between text-xs">
               <div>
-                <p class="font-bold text-stone-800">${c.productos ? c.productos.nombre : 'Producto'} (${Number(c.cantidad).toFixed(2)} lb/u)</p>
-                <p class="text-stone-500">${c.fecha} · Costo unit: Q ${cUnit.toFixed(2)} ${c.cliente_proveedor ? '· Prov: ' + c.cliente_proveedor : ''}</p>
+                <p class="font-bold text-slate-800 dark:text-slate-200">${c.productos ? c.productos.nombre : 'Producto'} (${Number(c.cantidad).toFixed(1)} lb)</p>
+                <p class="text-slate-500 dark:text-slate-400">${c.fecha} · Costo: Q ${cUnit.toFixed(2)}/lb</p>
               </div>
-              <span class="font-extrabold text-amber-700">Q ${Number(c.total_q).toFixed(2)}</span>
+              <span class="font-extrabold text-amber-700 dark:text-amber-400">Q ${Number(c.total_q).toFixed(2)}</span>
             </div>
           `;
         }).join('');
@@ -984,7 +1019,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 6. MANTENEDOR DE PRODUCTOS, PRECIOS, COSTOS Y STOCK
+    // 6. MANTENEDOR DE PRODUCTOS, SUGERIDOR DE PRECIOS Y STOCK
     // -------------------------------------------------------------------------
     function renderizarProductos() {
       const select = document.getElementById('movProducto');
@@ -993,13 +1028,13 @@
       const catFiltro = document.getElementById('filtroCatProd')?.value || 'todas';
 
       if (productosCache.length === 0) {
-        select.innerHTML = '<option value="">Sin productos (créalos en Productos)</option>';
-        lista.innerHTML = '<p class="text-xs text-stone-400 text-center py-4">Aún no hay productos creados.</p>';
+        select.innerHTML = '<option value="">Sin productos</option>';
+        lista.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Aún no hay productos creados.</p>';
         return;
       }
 
       select.innerHTML = productosCache.map(p =>
-        `<option value="${p.id}" data-precio="${p.precio_venta || 0}" data-costo="${p.costo_compra || 0}">${p.nombre} — Venta: Q${Number(p.precio_venta || 0).toFixed(2)} (Stock: ${Number(p.stock).toFixed(1)})</option>`
+        `<option value="${p.id}" data-precio="${p.precio_venta || 0}" data-costo="${p.costo_compra || 0}">${p.nombre} — Venta: Q${Number(p.precio_venta || 0).toFixed(2)} (Hay: ${Number(p.stock).toFixed(1)} lb)</option>`
       ).join('');
 
       const esAdmin = sesionActual && sesionActual.rol === 'admin';
@@ -1011,7 +1046,7 @@
       });
 
       if (filtrados.length === 0) {
-        lista.innerHTML = '<p class="text-xs text-stone-400 text-center py-4">No hay productos que coincidan con la búsqueda.</p>';
+        lista.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">No se encontraron productos.</p>';
         return;
       }
 
@@ -1027,34 +1062,31 @@
           <div class="py-3.5 flex items-center justify-between gap-2">
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-1.5">
-                <p class="font-extrabold text-stone-800 text-sm">${p.nombre}</p>
-                ${stockBajo ? '<span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-red-100 text-red-700">Bajo</span>' : ''}
-                ${venta <= 0 ? '<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Sin precio</span>' : ''}
+                <p class="font-extrabold text-slate-800 dark:text-white text-sm">${p.nombre}</p>
+                ${venta <= 0 ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">Poner precio</span>' : ''}
               </div>
-              <p class="text-xs text-stone-500">
-                ${p.categoria} · Mín: ${min}
-              </p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${p.categoria}</p>
               ${esAdmin ? `
                 <div class="flex flex-wrap gap-2 text-[11px] font-bold pt-0.5">
-                  <span class="text-amber-700">Costo: Q ${costo.toFixed(2)}</span>
-                  <span class="text-stone-300">|</span>
-                  <span class="text-emerald-700">Venta: Q ${venta.toFixed(2)}</span>
-                  ${venta > 0 ? `<span class="text-stone-300">|</span><span class="${gananciaUnit >= 0 ? 'text-teal-700' : 'text-red-600'}">Gana: Q ${gananciaUnit.toFixed(2)}</span>` : ''}
+                  <span class="text-amber-700 dark:text-amber-400">Costo: Q ${costo.toFixed(2)}</span>
+                  <span class="text-slate-300 dark:text-slate-600">|</span>
+                  <span class="text-emerald-700 dark:text-emerald-400">Venta: Q ${venta.toFixed(2)}</span>
+                  ${venta > 0 ? `<span class="text-slate-300 dark:text-slate-600">|</span><span class="${gananciaUnit >= 0 ? 'text-teal-700 dark:text-teal-300' : 'text-red-500'}">Gana: Q ${gananciaUnit.toFixed(2)}</span>` : ''}
                 </div>
               ` : `
-                <p class="text-xs font-bold text-emerald-700">Precio: Q ${venta.toFixed(2)}</p>
+                <p class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Precio: Q ${venta.toFixed(2)}</p>
               `}
             </div>
 
             <div class="flex items-center gap-1.5">
-              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${stockBajo ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-800'}">
-                ${st.toFixed(1)}
+              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${stockBajo ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300'}">
+                ${st.toFixed(1)} lb
               </span>
               ${esAdmin ? `
-                <button onclick="abrirModalEditar(${p.id})" class="p-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition" title="Editar precios y stock">
+                <button onclick="abrirModalEditar(${p.id})" class="p-2 rounded-xl bg-emerald-100 dark:bg-slate-800 hover:bg-emerald-200 dark:hover:bg-slate-700 text-emerald-900 dark:text-emerald-300 text-xs font-bold transition" title="Editar precio y stock">
                   ✏️
                 </button>
-                <button onclick="eliminarProducto(${p.id}, '${p.nombre}')" class="p-2 rounded-xl bg-stone-100 hover:bg-red-100 text-stone-500 hover:text-red-600 text-xs font-bold transition" title="Eliminar">
+                <button onclick="eliminarProducto(${p.id}, '${p.nombre}')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-red-100 dark:hover:bg-red-950 text-slate-500 hover:text-red-600 text-xs font-bold transition" title="Eliminar">
                   ✕
                 </button>
               ` : ''}
@@ -1062,6 +1094,21 @@
           </div>
         `;
       }).join('');
+    }
+
+    function sugerirPrecioNuevoProd() {
+      const costo = parseFloat(document.getElementById('prodCosto').value) || 0;
+      const txt = document.getElementById('textoSugNuevoProd');
+      if (costo <= 0) {
+        txt.classList.add('hidden');
+        return;
+      }
+      const sug = Math.ceil(costo * 1.30);
+      txt.textContent = `💡 Precio sugerido (+30%): Q ${sug.toFixed(2)} (puedes cambiarlo como quieras)`;
+      txt.classList.remove('hidden');
+      if (!document.getElementById('prodPrecio').value) {
+        document.getElementById('prodPrecio').value = sug.toFixed(2);
+      }
     }
 
     function abrirModalEditar(id) {
@@ -1084,15 +1131,28 @@
       document.getElementById('modalEditarProd').classList.add('hidden');
     }
 
+    function aplicarMargenSugerido(porcentaje) {
+      const costo = parseFloat(document.getElementById('editProdCosto').value) || 0;
+      if (costo <= 0) return alert('Primero ingresa el costo de compra para calcular la sugerencia.');
+      const sugerido = Math.ceil(costo * (1 + porcentaje));
+      document.getElementById('editProdPrecio').value = sugerido.toFixed(2);
+      calcularPreviewMargen();
+    }
+
     function calcularPreviewMargen() {
       const costo = parseFloat(document.getElementById('editProdCosto').value) || 0;
       const venta = parseFloat(document.getElementById('editProdPrecio').value) || 0;
+
+      document.getElementById('btnSug25').textContent = costo > 0 ? `+25% (Q${Math.ceil(costo * 1.25)})` : '+25%';
+      document.getElementById('btnSug30').textContent = costo > 0 ? `+30% (Q${Math.ceil(costo * 1.30)})` : '+30%';
+      document.getElementById('btnSug35').textContent = costo > 0 ? `+35% (Q${Math.ceil(costo * 1.35)})` : '+35%';
+
       const ganancia = venta - costo;
       const margenPct = venta > 0 ? ((ganancia / venta) * 100) : 0;
 
       const txt = document.getElementById('previewMargenTexto');
       txt.textContent = `Q ${ganancia.toFixed(2)} (${margenPct.toFixed(0)}%)`;
-      txt.className = `font-extrabold ${ganancia >= 0 ? 'text-emerald-700' : 'text-red-600'}`;
+      txt.className = `font-extrabold ${ganancia >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-500'}`;
     }
 
     async function guardarEdicionProducto() {
@@ -1104,7 +1164,7 @@
       const stock = parseFloat(document.getElementById('editProdStock').value) || 0;
       const stock_minimo = parseFloat(document.getElementById('editProdMinimo').value) || 5;
 
-      if (!nombre) return alert('El nombre del producto no puede quedar vacío.');
+      if (!nombre) return alert('El nombre no puede quedar vacío.');
 
       const btn = document.getElementById('btnGuardarEditProd');
       btn.disabled = true;
@@ -1148,26 +1208,27 @@
       btn.textContent = 'Guardar Nuevo Producto';
 
       if (error) {
-        alert('Error al crear producto: ' + error.message);
+        alert('Error al crear: ' + error.message);
       } else {
         document.getElementById('prodNombre').value = '';
         document.getElementById('prodCosto').value = '';
         document.getElementById('prodPrecio').value = '';
         document.getElementById('prodStockInicial').value = '0';
+        document.getElementById('textoSugNuevoProd').classList.add('hidden');
         await cargarDatos();
-        alert('Producto guardado en el catálogo.');
+        alert('Producto guardado.');
       }
     }
 
     async function eliminarProducto(id, nombre) {
-      if (!confirm(`¿Seguro que quieres eliminar "${nombre}" y sus movimientos asociados?`)) return;
+      if (!confirm(`¿Eliminar "${nombre}" del catálogo?`)) return;
       const { error } = await db.from('productos').delete().eq('id', id);
       if (error) return alert('Error: ' + error.message);
       await cargarDatos();
     }
 
     // -------------------------------------------------------------------------
-    // 7. REGISTRO DE MOVIMIENTOS (VENTA, COMPRA, MERMA)
+    // 7. REGISTRO DE MOVIMIENTOS Y SUGERENCIA DE PRECIO AL COMPRAR
     // -------------------------------------------------------------------------
     function ajustarFormularioMovimiento() {
       const tipo = document.getElementById('movTipo').value;
@@ -1217,11 +1278,16 @@
       box.classList.remove('hidden');
       if (tipo === 'compra') {
         const nuevoCostoUnit = total / cant;
-        box.textContent = `📥 Costo unitario de esta compra: Q ${nuevoCostoUnit.toFixed(2)} por lb/u (actualizará el costo del producto)`;
+        const sug25 = Math.ceil(nuevoCostoUnit * 1.25);
+        const sug30 = Math.ceil(nuevoCostoUnit * 1.30);
+        box.innerHTML = `
+          <p>📦 Te salió a <strong>Q ${nuevoCostoUnit.toFixed(2)}</strong> por libra.</p>
+          <p class="text-[11px] font-semibold">💡 Precio de venta sugerido: <strong>Q ${sug25}.00</strong> (+25%) o <strong>Q ${sug30}.00</strong> (+30%).</p>
+        `;
       } else if (tipo === 'venta') {
         const costoTotalVenta = costo * cant;
         const gananciaNeta = total - costoTotalVenta;
-        box.textContent = `💰 Ganancia neta en esta venta: Q ${gananciaNeta.toFixed(2)} (Costo mercadería: Q ${costoTotalVenta.toFixed(2)})`;
+        box.innerHTML = `<p>💰 Ganancia en esta venta: <strong>Q ${gananciaNeta.toFixed(2)}</strong></p>`;
       }
     }
 
@@ -1234,10 +1300,10 @@
       const estado_pago = tipo === 'venta' ? document.getElementById('movEstadoPago').value : 'pagado';
       const cliente_proveedor = document.getElementById('movClienteProv').value.trim();
       const notaBase = document.getElementById('movNota').value.trim();
-      const nota = sesionActual ? `${notaBase} [Reg: ${sesionActual.nombre}]`.trim() : notaBase;
+      const nota = sesionActual ? `${notaBase} [${sesionActual.nombre}]`.trim() : notaBase;
 
       if (!producto_id || isNaN(cantidad) || cantidad <= 0) {
-        return alert('Selecciona un producto e ingresa una cantidad válida.');
+        return alert('Elige un producto y escribe las libras o unidades.');
       }
 
       const prodActual = productosCache.find(p => String(p.id) === String(producto_id));
@@ -1249,7 +1315,7 @@
 
       const btn = document.getElementById('btnGuardarMov');
       btn.disabled = true;
-      btn.textContent = 'Registrando...';
+      btn.textContent = 'Guardando...';
 
       const { error: errInsert } = await db
         .from('movimientos')
@@ -1258,7 +1324,7 @@
       if (errInsert) {
         btn.disabled = false;
         btn.textContent = 'Guardar Movimiento';
-        return alert('Error al guardar: ' + errInsert.message);
+        return alert('Error: ' + errInsert.message);
       }
 
       if (prodActual) {
@@ -1286,7 +1352,7 @@
       btn.textContent = 'Guardar Movimiento';
 
       await cargarDatos();
-      alert('Movimiento guardado y stock actualizado.');
+      alert('Listo, guardado correctamente.');
     }
 
     // -------------------------------------------------------------------------
@@ -1303,16 +1369,16 @@
       else if (filtro !== 'todos') movs = movs.filter(m => m.tipo === filtro);
 
       if (movs.length === 0) {
-        lista.innerHTML = '<p class="text-xs text-stone-400 text-center py-4">No hay movimientos para mostrar.</p>';
+        lista.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">No hay registros para mostrar.</p>';
         return;
       }
 
       lista.innerHTML = movs.map(m => {
         const nombreProd = m.productos ? m.productos.nombre : 'Producto';
         const esFiado = m.estado_pago === 'fiado';
-        let badgeTipo = 'bg-amber-100 text-amber-800';
-        if (m.tipo === 'compra') badgeTipo = 'bg-emerald-100 text-emerald-800';
-        if (m.tipo === 'merma') badgeTipo = 'bg-stone-200 text-stone-700';
+        let badgeTipo = 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300';
+        if (m.tipo === 'compra') badgeTipo = 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300';
+        if (m.tipo === 'merma') badgeTipo = 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
 
         const cUnit = Number(m.costo_unitario) > 0
           ? Number(m.costo_unitario)
@@ -1320,23 +1386,23 @@
         const gananciaMov = m.tipo === 'venta' ? (Number(m.total_q) - (cUnit * Number(m.cantidad))) : 0;
 
         return `
-          <div class="p-3.5 rounded-2xl border ${esFiado ? 'border-rose-300 bg-rose-50/40' : 'border-stone-200 bg-stone-50'} flex items-center justify-between gap-2">
+          <div class="p-3.5 rounded-2xl border ${esFiado ? 'border-rose-300 dark:border-rose-800 bg-rose-50/40 dark:bg-rose-950/20' : 'border-emerald-100 dark:border-slate-800 bg-emerald-50/30 dark:bg-slate-800/50'} flex items-center justify-between gap-2">
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded ${badgeTipo}">${m.tipo}</span>
                 ${esFiado ? '<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-rose-600 text-white">Fiado</span>' : ''}
-                <span class="text-xs text-stone-400 font-semibold">${m.fecha}</span>
+                <span class="text-xs text-slate-400 font-semibold">${m.fecha}</span>
               </div>
-              <p class="font-extrabold text-stone-800 text-sm">${nombreProd} <span class="font-semibold text-stone-600">(${Number(m.cantidad).toFixed(2)})</span></p>
-              ${esAdmin && m.tipo === 'venta' ? `<p class="text-[11px] font-bold text-teal-700">Utilidad: Q ${gananciaMov.toFixed(2)}</p>` : ''}
-              ${m.cliente_proveedor ? `<p class="text-xs font-bold text-stone-600">👤 ${m.cliente_proveedor}</p>` : ''}
-              ${m.nota ? `<p class="text-xs text-stone-500">${m.nota}</p>` : ''}
+              <p class="font-extrabold text-slate-800 dark:text-white text-sm">${nombreProd} <span class="font-semibold text-slate-600 dark:text-slate-400">(${Number(m.cantidad).toFixed(1)} lb)</span></p>
+              ${esAdmin && m.tipo === 'venta' ? `<p class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">Ganancia: Q ${gananciaMov.toFixed(2)}</p>` : ''}
+              ${m.cliente_proveedor ? `<p class="text-xs font-bold text-slate-600 dark:text-slate-300">👤 ${m.cliente_proveedor}</p>` : ''}
+              ${m.nota ? `<p class="text-xs text-slate-500 dark:text-slate-400">${m.nota}</p>` : ''}
             </div>
 
             <div class="text-right space-y-1.5">
-              ${m.tipo !== 'merma' ? `<p class="font-extrabold text-sm ${m.tipo === 'venta' ? 'text-amber-700' : 'text-emerald-700'}">Q ${Number(m.total_q).toFixed(2)}</p>` : '<p class="text-xs font-bold text-stone-400">Sin costo</p>'}
+              ${m.tipo !== 'merma' ? `<p class="font-extrabold text-sm ${m.tipo === 'venta' ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}">Q ${Number(m.total_q).toFixed(2)}</p>` : '<p class="text-xs font-bold text-slate-400">Merma</p>'}
               ${esFiado ? `<button onclick="marcarPagado(${m.id})" class="block ml-auto px-2.5 py-1 bg-emerald-600 text-white text-[10px] font-extrabold rounded-lg">Cobrar</button>` : ''}
-              ${esAdmin ? `<button onclick="eliminarMovimiento(${m.id})" class="block ml-auto text-[11px] font-bold text-stone-400 hover:text-red-600">Borrar</button>` : ''}
+              ${esAdmin ? `<button onclick="eliminarMovimiento(${m.id})" class="block ml-auto text-[11px] font-bold text-slate-400 hover:text-red-500">Borrar</button>` : ''}
             </div>
           </div>
         `;
@@ -1344,14 +1410,14 @@
     }
 
     async function marcarPagado(id) {
-      if (!confirm('¿Confirmas que este fiado ya fue pagado?')) return;
+      if (!confirm('¿Marcar este fiado como pagado?')) return;
       const { error } = await db.from('movimientos').update({ estado_pago: 'pagado' }).eq('id', id);
       if (error) return alert('Error: ' + error.message);
       await cargarDatos();
     }
 
     async function eliminarMovimiento(id) {
-      if (!confirm('¿Borrar este registro del historial? (Nota: ajusta el stock manualmente si corresponde)')) return;
+      if (!confirm('¿Borrar este registro del historial?')) return;
       const { error } = await db.from('movimientos').delete().eq('id', id);
       if (error) return alert('Error: ' + error.message);
       await cargarDatos();
@@ -1361,7 +1427,7 @@
     // 9. EXPORTACIÓN EXCEL (CSV) Y RESPALDO JSON
     // -------------------------------------------------------------------------
     function exportarCSV() {
-      let csv = 'Fecha,Tipo,Producto,Cantidad,Costo_Unitario_Q,Total_Q,Utilidad_Estimada_Q,Estado_Pago,Cliente_Proveedor,Nota\n';
+      let csv = 'Fecha,Tipo,Producto,Libras_Unidades,Costo_Unitario_Q,Total_Q,Ganancia_Neta_Q,Pago,Cliente_Proveedor,Nota\n';
       movimientosCache.forEach(m => {
         const prod = m.productos ? m.productos.nombre.replace(/,/g, ' ') : '';
         const cp = (m.cliente_proveedor || '').replace(/,/g, ' ');
@@ -1373,7 +1439,7 @@
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `Polleria_Zuri_Utilidades_${hoyISO}.csv`;
+      link.download = `Polleria_Zuri_${hoyISO}.csv`;
       link.click();
     }
 
