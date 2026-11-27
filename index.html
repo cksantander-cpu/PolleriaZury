@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pollería Zuri v2.7 — Control Diario, Semanal & Inventario</title>
+  <title>Pollería Zuri v2.8 — Control Diario, Semanal & Inventario</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -34,7 +34,7 @@
         </div>
         <div class="flex items-center justify-center gap-2">
           <h1 class="text-2xl font-extrabold tracking-tight">Pollería Zuri</h1>
-          <span class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold">v2.7</span>
+          <span class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold">v2.8</span>
         </div>
         <p class="text-emerald-100 text-xs font-medium mt-1">Control Diario, Semanal, Precios y Stock</p>
       </div>
@@ -95,12 +95,9 @@
             <input type="text" id="editProdNombre" class="w-full p-2.5 bg-emerald-50/40 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Categoría</label>
-            <select id="editProdCategoria" class="w-full p-2.5 bg-emerald-50/40 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600">
-              <option value="Pollo">Pollo</option>
-              <option value="Embutidos y Lácteos">Embutidos y Lácteos</option>
-              <option value="Acompañamientos">Acompañamientos</option>
-              <option value="Especiales">Especiales</option>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Categoría (SQL)</label>
+            <select id="editProdCategoriaId" class="w-full p-2.5 bg-emerald-50/40 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600">
+              <option value="">Cargando...</option>
             </select>
           </div>
         </div>
@@ -174,7 +171,7 @@
             <div class="flex items-center gap-1.5">
               <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Pollería Zuri</h1>
               <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-black/25 text-emerald-100 border border-white/15">
-                v2.7
+                v2.8
               </span>
               <span id="badgeRol" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-white/20 dark:bg-emerald-500/20 text-white dark:text-emerald-300">
                 Admin
@@ -236,7 +233,6 @@
             <input type="date" id="dashFecha" onchange="actualizarDashboard()" class="px-3 py-2 bg-emerald-50/70 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-bold text-slate-800 dark:text-white focus:outline-none focus:border-emerald-600" />
           </div>
 
-          <!-- Botones directos para ir a anotar Compra o Venta -->
           <div class="grid grid-cols-2 gap-2.5 pt-1">
             <button onclick="irARegistrar('venta')" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
               📤 Anotar Venta (Salieron lb)
@@ -247,9 +243,7 @@
           </div>
         </div>
 
-        <!-- =============================================================== -->
-        <!-- BLOQUE 1: RESUMEN DEL DÍA ELEGIDO                               -->
-        <!-- =============================================================== -->
+        <!-- BLOQUE 1: RESUMEN DEL DÍA ELEGIDO -->
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border-2 border-emerald-300/70 dark:border-emerald-800/70 space-y-3">
           <div class="flex items-center justify-between">
             <h2 id="tituloBloqueDia" class="text-sm font-extrabold text-emerald-800 dark:text-emerald-300">📅 En este Día</h2>
@@ -273,9 +267,7 @@
           </div>
         </div>
 
-        <!-- =============================================================== -->
-        <!-- BLOQUE 2: SEMANA COMPLETA SUMADA (LUNES A DOMINGO)              -->
-        <!-- =============================================================== -->
+        <!-- BLOQUE 2: SEMANA COMPLETA SUMADA (LUNES A DOMINGO) -->
         <div class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 dark:from-emerald-950 dark:via-slate-900 dark:to-teal-950 text-white p-5 rounded-2xl shadow-md border border-emerald-500/40 dark:border-emerald-800 space-y-4">
           <div class="flex items-center justify-between">
             <div>
@@ -305,9 +297,7 @@
           </div>
         </div>
 
-        <!-- =============================================================== -->
-        <!-- BLOQUE 3: LO QUE TENGO TODAVÍA (INVENTARIO VIVO POR PRODUCTO)   -->
-        <!-- =============================================================== -->
+        <!-- BLOQUE 3: LO QUE TENGO TODAVÍA (INVENTARIO VIVO POR PRODUCTO) -->
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
           <div class="flex items-center justify-between">
             <div>
@@ -322,9 +312,7 @@
           </div>
         </div>
 
-        <!-- =============================================================== -->
-        <!-- BLOQUE 4: QUÉ SE VENDE MÁS EN LA SEMANA                         -->
-        <!-- =============================================================== -->
+        <!-- BLOQUE 4: QUÉ SE VENDE MÁS EN LA SEMANA -->
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -343,9 +331,7 @@
           </div>
         </div>
 
-        <!-- =============================================================== -->
-        <!-- BLOQUE 5: DETALLE DE VENTAS Y COMPRAS DE LA SEMANA              -->
-        <!-- =============================================================== -->
+        <!-- BLOQUE 5: DETALLE DE VENTAS Y COMPRAS DE LA SEMANA -->
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-base font-extrabold text-slate-900 dark:text-white">📋 Movimientos de la Semana</h2>
@@ -378,7 +364,6 @@
           <span id="badgeResponsableForm" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950 px-2.5 py-0.5 rounded-lg">👤 Responsable</span>
         </div>
 
-        <!-- Botones grandes de selección rápida: Venta vs Compra -->
         <div class="grid grid-cols-2 gap-2.5">
           <button type="button" onclick="seleccionarTipoRapido('venta')" id="btnTipoRapido-venta" class="py-3 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-600 text-white text-xs font-extrabold shadow-sm transition">
             📤 Venta (Salió del local)
@@ -454,7 +439,7 @@
         <div class="solo-admin bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-base font-extrabold text-slate-900 dark:text-white">➕ Agregar Nuevo Producto</h2>
-            <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded-md">Catálogo</span>
+            <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded-md">Catálogo SQL</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -463,13 +448,15 @@
               <input type="text" id="prodNombre" placeholder="Ej: Pechuga Especial" class="w-full p-2.5 bg-emerald-50/40 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Categoría</label>
-              <select id="prodCategoria" class="w-full p-2.5 bg-emerald-50/40 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600">
-                <option value="Pollo">Pollo</option>
-                <option value="Embutidos y Lácteos">Embutidos y Lácteos</option>
-                <option value="Acompañamientos">Acompañamientos</option>
-                <option value="Especiales">Especiales</option>
-              </select>
+              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Categoría (SQL)</label>
+              <div class="flex gap-1.5">
+                <select id="prodCategoriaId" class="flex-1 p-2.5 bg-emerald-50/40 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600">
+                  <option value="">Cargando categorías...</option>
+                </select>
+                <button type="button" onclick="crearCategoriaRapida()" title="Crear nueva categoría en SQL" class="px-3 rounded-xl bg-emerald-100 dark:bg-slate-800 hover:bg-emerald-200 dark:hover:bg-slate-700 border border-emerald-300 dark:border-slate-700 text-emerald-800 dark:text-emerald-300 font-extrabold text-sm transition">
+                  +
+                </button>
+              </div>
             </div>
           </div>
 
@@ -512,10 +499,6 @@
             <input type="text" id="buscarProdInput" oninput="renderizarProductos()" placeholder="🔍 Buscar producto..." class="w-full px-3 py-2 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
             <select id="filtroCatProd" onchange="renderizarProductos()" class="w-full px-3 py-2 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600">
               <option value="todas">Todas las categorías</option>
-              <option value="Pollo">Pollo</option>
-              <option value="Embutidos y Lácteos">Embutidos y Lácteos</option>
-              <option value="Acompañamientos">Acompañamientos</option>
-              <option value="Especiales">Especiales</option>
             </select>
           </div>
 
@@ -545,9 +528,31 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- PESTAÑA 5: AJUSTES, TEMA & RESPALDOS (SOLO ADMIN)                   -->
+      <!-- PESTAÑA 5: AJUSTES, CATEGORÍAS SQL, TEMA & RESPALDOS (SOLO ADMIN)   -->
       <!-- =================================================================== -->
       <section id="vista-admin" class="solo-admin hidden space-y-5">
+
+        <!-- Mantenedor de Categorías en SQL -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">🏷️ Categorías de Productos (SQL)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Relacionadas directamente con los productos en PostgreSQL.</p>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <input type="text" id="nuevaCategoriaInput" placeholder="Ej: Mariscos, Verduras, Bebidas..." class="flex-1 p-3 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
+            <button onclick="agregarCategoriaDesdeAjustes()" class="px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl">
+              Agregar
+            </button>
+          </div>
+
+          <div id="listaCategoriasAdmin" class="flex flex-wrap gap-2 pt-1">
+            <p class="text-xs text-slate-400">Cargando categorías...</p>
+          </div>
+        </div>
+
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
           <h2 class="text-base font-extrabold text-slate-900 dark:text-white">🎨 Apariencia de la App</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400">Elige entre Verde Claro suave o Modo Oscuro para descansar la vista.</p>
@@ -591,7 +596,7 @@
 
   <script>
     // =========================================================================
-    // CONEXIÓN POSTGRESQL (SUPABASE) — POLLERÍA ZURI v2.7
+    // CONEXIÓN POSTGRESQL (SUPABASE) — POLLERÍA ZURI v2.8
     // =========================================================================
     const SUPABASE_URL = 'https://hvatnhfayqxvscybgbgb.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_gwt43thYLY9oyzQZg8HAlw_88Ux5Ic_';
@@ -599,6 +604,7 @@
 
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    let categoriasCache = [];
     let productosCache = [];
     let movimientosCache = [];
     let pinActualAdmin = '1234';
@@ -775,15 +781,28 @@
     }
 
     // -------------------------------------------------------------------------
-    // 3. CARGA DE DATOS DESDE POSTGRESQL (BLINDADA CONTRA PGRST201)
+    // 3. CARGA DE CATEGORÍAS, PRODUCTOS Y MOVIMIENTOS (RELACIÓN EN MEMORIA)
     // -------------------------------------------------------------------------
     async function cargarDatos() {
       const badge = document.getElementById('estadoConexion');
 
+      // 3.1 Cargar Categorías desde SQL
+      const { data: categorias, error: errCat } = await db
+        .from('categorias')
+        .select('*')
+        .order('id', { ascending: true });
+
+      if (errCat) {
+        console.error('Error cargando categorías:', errCat);
+      } else {
+        categoriasCache = categorias || [];
+        renderizarCategorias();
+      }
+
+      // 3.2 Cargar Productos desde SQL y cruzar con categoriasCache
       const { data: productos, error: errProd } = await db
         .from('productos')
         .select('*')
-        .order('categoria', { ascending: true })
         .order('nombre', { ascending: true });
 
       if (errProd) {
@@ -796,11 +815,24 @@
       badge.textContent = 'En Línea';
       badge.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-900/40 dark:bg-emerald-900/60 text-white whitespace-nowrap';
 
-      productosCache = productos || [];
+      const mapaCategorias = new Map(categoriasCache.map(c => [String(c.id), c.nombre]));
+      productosCache = (productos || []).map(p => {
+        const nombreCatRel = p.categoria_id ? mapaCategorias.get(String(p.categoria_id)) : null;
+        return {
+          ...p,
+          categoria_nombre: nombreCatRel || p.categoria || 'Sin categoría'
+        };
+      });
+
+      productosCache.sort((a, b) => {
+        const cmpCat = a.categoria_nombre.localeCompare(b.categoria_nombre);
+        return cmpCat !== 0 ? cmpCat : a.nombre.localeCompare(b.nombre);
+      });
+
       renderizarProductos();
       evaluarAlertasStock();
 
-      // Consulta directa sin JOIN automático para evitar bloqueos PGRST201 de caché PostgREST
+      // 3.3 Cargar Movimientos directos y cruzar con productosCache
       const { data: movimientos, error: errMov } = await db
         .from('movimientos')
         .select('*')
@@ -816,12 +848,11 @@
           return {
             ...m,
             productos: prod
-              ? { nombre: prod.nombre, categoria: prod.categoria, costo_compra: prod.costo_compra }
+              ? { nombre: prod.nombre, categoria: prod.categoria_nombre, costo_compra: prod.costo_compra }
               : { nombre: 'Producto #' + m.producto_id, categoria: '', costo_compra: 0 }
           };
         });
 
-        // Ordenar por fecha descendente y luego por ID descendente
         listaEnriquecida.sort((a, b) => {
           if (a.fecha !== b.fecha) return b.fecha.localeCompare(a.fecha);
           return Number(b.id || 0) - Number(a.id || 0);
@@ -833,6 +864,91 @@
           actualizarDashboard();
         }
       }
+    }
+
+    function renderizarCategorias() {
+      const selNuevo = document.getElementById('prodCategoriaId');
+      const selEditar = document.getElementById('editProdCategoriaId');
+      const selFiltro = document.getElementById('filtroCatProd');
+      const listaAdmin = document.getElementById('listaCategoriasAdmin');
+
+      if (categoriasCache.length === 0) {
+        if (selNuevo) selNuevo.innerHTML = '<option value="">Crea una categoría (+)</option>';
+        if (selEditar) selEditar.innerHTML = '<option value="">Sin categorías</option>';
+        if (selFiltro) selFiltro.innerHTML = '<option value="todas">Todas las categorías</option>';
+        if (listaAdmin) listaAdmin.innerHTML = '<p class="text-xs text-slate-400">No hay categorías creadas.</p>';
+        return;
+      }
+
+      const opcionesHTML = categoriasCache
+        .map(c => `<option value="${c.id}">${c.nombre}</option>`)
+        .join('');
+
+      if (selNuevo) selNuevo.innerHTML = opcionesHTML;
+      if (selEditar) selEditar.innerHTML = opcionesHTML;
+      if (selFiltro) {
+        const valorPrevio = selFiltro.value || 'todas';
+        selFiltro.innerHTML = `<option value="todas">Todas las categorías</option>` + opcionesHTML;
+        selFiltro.value = valorPrevio;
+      }
+
+      if (listaAdmin) {
+        listaAdmin.innerHTML = categoriasCache.map(c => `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-xs font-bold text-emerald-900 dark:text-emerald-300">
+            ${c.nombre}
+            <button onclick="eliminarCategoria(${c.id}, '${c.nombre.replace(/'/g, "\\'")}')" title="Eliminar categoría" class="text-slate-400 hover:text-red-500 font-extrabold ml-1">✕</button>
+          </span>
+        `).join('');
+      }
+    }
+
+    async function guardarNuevaCategoriaEnSQL(nombreLimpio) {
+      if (!nombreLimpio) return null;
+      const existente = categoriasCache.find(c => c.nombre.toLowerCase() === nombreLimpio.toLowerCase());
+      if (existente) return existente.id;
+
+      const { data, error } = await db
+        .from('categorias')
+        .insert([{ nombre: nombreLimpio }])
+        .select()
+        .single();
+
+      if (error) {
+        alert('Error guardando categoría en SQL: ' + error.message);
+        return null;
+      }
+      await cargarDatos();
+      return data ? data.id : null;
+    }
+
+    async function crearCategoriaRapida() {
+      const nombre = prompt('Escribe el nombre de la nueva categoría (se guardará en SQL):');
+      if (!nombre || !nombre.trim()) return;
+      const nuevoId = await guardarNuevaCategoriaEnSQL(nombre.trim());
+      if (nuevoId) {
+        document.getElementById('prodCategoriaId').value = nuevoId;
+      }
+    }
+
+    async function agregarCategoriaDesdeAjustes() {
+      const input = document.getElementById('nuevaCategoriaInput');
+      const nombre = input.value.trim();
+      if (!nombre) return alert('Escribe el nombre de la categoría.');
+      const nuevoId = await guardarNuevaCategoriaEnSQL(nombre);
+      if (nuevoId) {
+        input.value = '';
+      }
+    }
+
+    async function eliminarCategoria(id, nombre) {
+      const enUso = productosCache.some(p => Number(p.categoria_id) === Number(id));
+      if (enUso) {
+        return alert(`No puedes eliminar "${nombre}" porque tiene productos asignados. Cámbiales de categoría primero.`);
+      }
+      if (!confirm(`¿Eliminar la categoría "${nombre}"?`)) return;
+      const { error } = await db.from('categorias').delete().eq('id', id);
+      if (error) return alert('Error al eliminar categoría: ' + error.message);
+      await cargarDatos();
     }
 
     // -------------------------------------------------------------------------
@@ -1048,7 +1164,7 @@
       const select = document.getElementById('movProducto');
       const lista = document.getElementById('listaStock');
       const textoBusq = (document.getElementById('buscarProdInput')?.value || '').toLowerCase().trim();
-      const catFiltro = document.getElementById('filtroCatProd')?.value || 'todas';
+      const catIdFiltro = document.getElementById('filtroCatProd')?.value || 'todas';
 
       if (productosCache.length === 0) {
         select.innerHTML = '<option value="">Sin productos</option>';
@@ -1064,7 +1180,7 @@
 
       const filtrados = productosCache.filter(p => {
         const coincideTexto = p.nombre.toLowerCase().includes(textoBusq);
-        const coincideCat = catFiltro === 'todas' || p.categoria === catFiltro;
+        const coincideCat = catIdFiltro === 'todas' || String(p.categoria_id) === String(catIdFiltro);
         return coincideTexto && coincideCat;
       });
 
@@ -1088,7 +1204,7 @@
                 <p class="font-extrabold text-slate-800 dark:text-white text-sm">${p.nombre}</p>
                 ${venta <= 0 ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">Poner precio</span>' : ''}
               </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400">${p.categoria}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${p.categoria_nombre}</p>
               ${esAdmin ? `
                 <div class="flex flex-wrap gap-2 text-[11px] font-bold pt-0.5">
                   <span class="text-amber-700 dark:text-amber-400">Costo: Q ${costo.toFixed(2)}</span>
@@ -1109,7 +1225,7 @@
                 <button onclick="abrirModalEditar(${p.id})" class="p-2 rounded-xl bg-emerald-100 dark:bg-slate-800 hover:bg-emerald-200 dark:hover:bg-slate-700 text-emerald-900 dark:text-emerald-300 text-xs font-bold transition" title="Editar precio y stock">
                   ✏️
                 </button>
-                <button onclick="eliminarProducto(${p.id}, '${p.nombre}')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-red-100 dark:hover:bg-red-950 text-slate-500 hover:text-red-600 text-xs font-bold transition" title="Eliminar">
+                <button onclick="eliminarProducto(${p.id}, '${p.nombre.replace(/'/g, "\\'")}')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-red-100 dark:hover:bg-red-950 text-slate-500 hover:text-red-600 text-xs font-bold transition" title="Eliminar">
                   ✕
                 </button>
               ` : ''}
@@ -1140,7 +1256,9 @@
 
       document.getElementById('editProdId').value = p.id;
       document.getElementById('editProdNombre').value = p.nombre;
-      document.getElementById('editProdCategoria').value = p.categoria;
+      if (p.categoria_id) {
+        document.getElementById('editProdCategoriaId').value = p.categoria_id;
+      }
       document.getElementById('editProdCosto').value = Number(p.costo_compra || 0);
       document.getElementById('editProdPrecio').value = Number(p.precio_venta || 0);
       document.getElementById('editProdStock').value = Number(p.stock || 0);
@@ -1181,13 +1299,16 @@
     async function guardarEdicionProducto() {
       const id = document.getElementById('editProdId').value;
       const nombre = document.getElementById('editProdNombre').value.trim();
-      const categoria = document.getElementById('editProdCategoria').value;
+      const categoria_id = parseInt(document.getElementById('editProdCategoriaId').value) || null;
+      const catObj = categoriasCache.find(c => Number(c.id) === Number(categoria_id));
+      const categoria = catObj ? catObj.nombre : 'Otros';
       const costo_compra = parseFloat(document.getElementById('editProdCosto').value) || 0;
       const precio_venta = parseFloat(document.getElementById('editProdPrecio').value) || 0;
       const stock = parseFloat(document.getElementById('editProdStock').value) || 0;
       const stock_minimo = parseFloat(document.getElementById('editProdMinimo').value) || 5;
 
       if (!nombre) return alert('El nombre no puede quedar vacío.');
+      if (!categoria_id) return alert('Elige una categoría válida.');
 
       const btn = document.getElementById('btnGuardarEditProd');
       btn.disabled = true;
@@ -1195,7 +1316,7 @@
 
       const { error } = await db
         .from('productos')
-        .update({ nombre, categoria, costo_compra, precio_venta, stock, stock_minimo })
+        .update({ nombre, categoria_id, categoria, costo_compra, precio_venta, stock, stock_minimo })
         .eq('id', id);
 
       btn.disabled = false;
@@ -1211,13 +1332,16 @@
 
     async function crearProducto() {
       const nombre = document.getElementById('prodNombre').value.trim();
-      const categoria = document.getElementById('prodCategoria').value;
+      const categoria_id = parseInt(document.getElementById('prodCategoriaId').value) || null;
+      const catObj = categoriasCache.find(c => Number(c.id) === Number(categoria_id));
+      const categoria = catObj ? catObj.nombre : 'Otros';
       const costo_compra = parseFloat(document.getElementById('prodCosto').value) || 0;
       const precio_venta = parseFloat(document.getElementById('prodPrecio').value) || 0;
       const stock = parseFloat(document.getElementById('prodStockInicial').value) || 0;
       const stock_minimo = parseFloat(document.getElementById('prodMinimo').value) || 5;
 
       if (!nombre) return alert('Escribe el nombre del producto.');
+      if (!categoria_id) return alert('Selecciona o crea una categoría primero.');
 
       const btn = document.getElementById('btnCrearProd');
       btn.disabled = true;
@@ -1225,7 +1349,7 @@
 
       const { error } = await db
         .from('productos')
-        .insert([{ nombre, categoria, costo_compra, precio_venta, stock, stock_minimo }]);
+        .insert([{ nombre, categoria_id, categoria, costo_compra, precio_venta, stock, stock_minimo }]);
 
       btn.disabled = false;
       btn.textContent = 'Guardar Nuevo Producto';
@@ -1239,7 +1363,7 @@
         document.getElementById('prodStockInicial').value = '0';
         document.getElementById('textoSugNuevoProd').classList.add('hidden');
         await cargarDatos();
-        alert('Producto guardado.');
+        alert('Producto guardado en SQL.');
       }
     }
 
@@ -1523,7 +1647,12 @@
     }
 
     function exportarJSON() {
-      const respaldo = { fecha_respaldo: new Date().toISOString(), productos: productosCache, movimientos: movimientosCache };
+      const respaldo = {
+        fecha_respaldo: new Date().toISOString(),
+        categorias: categoriasCache,
+        productos: productosCache,
+        movimientos: movimientosCache
+      };
       const blob = new Blob([JSON.stringify(respaldo, null, 2)], { type: 'application/json' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
