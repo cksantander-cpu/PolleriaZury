@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pollería Zuri v2.1 — Gestión, Precios & Utilidades</title>
+  <title>Pollería Zuri v2.2 — Ventas, Ranking & Utilidades</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -25,7 +25,7 @@
           🍗
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight">Pollería Zuri</h1>
-        <p class="text-amber-100 text-xs font-medium mt-1">Inventario, Caja, Precios y Utilidades · v2.1</p>
+        <p class="text-amber-100 text-xs font-medium mt-1">Inventario, Ventas, Ranking y Utilidades · v2.2</p>
       </div>
 
       <div class="p-6 space-y-5">
@@ -38,7 +38,7 @@
           <div class="p-4 rounded-2xl border-2 border-amber-500/30 bg-amber-50/50 space-y-3">
             <div>
               <p class="font-extrabold text-stone-900 text-sm">👑 Administrador (Lesly / Dueño)</p>
-              <p class="text-xs text-stone-500">Utilidades, compras, mantenedor de precios y stock</p>
+              <p class="text-xs text-stone-500">Dashboard día/semana/mes, ranking de ventas y precios</p>
             </div>
             <div class="flex gap-2">
               <input type="password" inputmode="numeric" id="loginPin" placeholder="PIN Admin (ej: 1234)" class="flex-1 px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-sm font-bold tracking-widest focus:outline-none focus:border-amber-600" />
@@ -105,7 +105,6 @@
           </div>
         </div>
 
-        <!-- Vista previa de utilidad unitaria -->
         <div id="previewMargenBox" class="p-3 rounded-xl bg-stone-100 border border-stone-200 flex items-center justify-between text-xs">
           <span class="font-bold text-stone-600">Ganancia estimada por lb/unidad:</span>
           <span id="previewMargenTexto" class="font-extrabold text-stone-900">Q 0.00 (0%)</span>
@@ -203,24 +202,40 @@
       </div>
 
       <!-- =================================================================== -->
-      <!-- PESTAÑA 1: DASHBOARD EJECUTIVO, UTILIDADES & COMPRAS (SOLO ADMIN)   -->
+      <!-- PESTAÑA 1: DASHBOARD DE VENTAS, RANKING, UTILIDADES & COMPRAS       -->
       <!-- =================================================================== -->
       <section id="vista-dashboard" class="solo-admin space-y-5">
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-stone-200 flex items-center justify-between gap-3">
-          <div>
-            <p class="text-xs font-bold text-stone-400 uppercase">Resumen del Día</p>
-            <p class="text-sm font-extrabold text-stone-800">Caja, Compras y Utilidad</p>
+
+        <!-- Selector de Período: Día / Semana / Mes -->
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-stone-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-bold text-stone-400 uppercase">Dashboard de Ventas e Inversión</p>
+              <p id="subtituloPeriodo" class="text-xs font-extrabold text-amber-700 mt-0.5">Mostrando: Hoy</p>
+            </div>
+            <input type="date" id="dashFecha" onchange="actualizarDashboard()" class="px-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs sm:text-sm font-bold text-stone-800 focus:outline-none focus:border-amber-600" />
           </div>
-          <input type="date" id="dashFecha" onchange="actualizarDashboard()" class="px-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-sm font-bold text-stone-800 focus:outline-none focus:border-amber-600" />
+
+          <div class="grid grid-cols-3 gap-2 bg-stone-100 p-1 rounded-xl">
+            <button onclick="cambiarPeriodoDash('dia')" id="btnPeriodo-dia" class="py-2 rounded-lg text-xs font-extrabold bg-white text-amber-700 shadow-sm transition">
+              📅 Por Día
+            </button>
+            <button onclick="cambiarPeriodoDash('semana')" id="btnPeriodo-semana" class="py-2 rounded-lg text-xs font-extrabold text-stone-600 hover:text-stone-900 transition">
+              🗓️ Por Semana
+            </button>
+            <button onclick="cambiarPeriodoDash('mes')" id="btnPeriodo-mes" class="py-2 rounded-lg text-xs font-extrabold text-stone-600 hover:text-stone-900 transition">
+              📆 Por Mes
+            </button>
+          </div>
         </div>
 
-        <!-- Tarjeta Principal de Utilidad Real del Día -->
+        <!-- Tarjeta Principal de Utilidad Real del Período -->
         <div class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 text-white p-5 rounded-2xl shadow-md">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">💰 Utilidad Neta Estimada (Ganancia del Día)</p>
+              <p id="tituloKpiUtilidad" class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">💰 Utilidad Neta (Ganancia del Día)</p>
               <p id="kpiUtilidad" class="text-3xl font-extrabold mt-1">Q 0.00</p>
-              <p id="kpiUtilidadDetalle" class="text-xs text-emerald-200/90 mt-1">Ventas del día menos costo de mercadería vendida</p>
+              <p id="kpiUtilidadDetalle" class="text-xs text-emerald-200/90 mt-1">Ventas menos costo de mercadería vendida</p>
             </div>
             <div class="text-3xl bg-white/10 p-3 rounded-2xl">📈</div>
           </div>
@@ -229,19 +244,19 @@
         <!-- Tarjetas KPI Secundarias -->
         <div class="grid grid-cols-2 gap-3">
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-stone-200">
-            <p class="text-[11px] font-bold uppercase text-stone-400">Ventas del Día</p>
+            <p id="tituloKpiVentas" class="text-[11px] font-bold uppercase text-stone-400">Ventas del Día</p>
             <p id="kpiVentas" class="text-xl font-extrabold text-emerald-600 mt-1">Q 0.00</p>
             <p id="kpiVentasCount" class="text-[11px] text-stone-500 mt-0.5">0 operaciones</p>
           </div>
 
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-stone-200">
-            <p class="text-[11px] font-bold uppercase text-stone-400">Compras del Día</p>
+            <p id="tituloKpiCompras" class="text-[11px] font-bold uppercase text-stone-400">Compras del Día</p>
             <p id="kpiCompras" class="text-xl font-extrabold text-amber-600 mt-1">Q 0.00</p>
             <p id="kpiComprasCount" class="text-[11px] text-stone-500 mt-0.5">0 ingresos mercadería</p>
           </div>
 
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-stone-200">
-            <p class="text-[11px] font-bold uppercase text-stone-400">Flujo Caja Día</p>
+            <p class="text-[11px] font-bold uppercase text-stone-400">Flujo Caja Período</p>
             <p id="kpiNeto" class="text-xl font-extrabold text-stone-900 mt-1">Q 0.00</p>
             <p class="text-[11px] text-stone-500 mt-0.5">Entradas - Salidas</p>
           </div>
@@ -253,27 +268,74 @@
           </div>
         </div>
 
-        <!-- Informe de Compras por Día -->
+        <!-- =============================================================== -->
+        <!-- RANKING: PRODUCTOS MÁS VENDIDOS (DÓNDE CONVIENE INVERTIR)       -->
+        <!-- =============================================================== -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-amber-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-stone-900">🏆 Productos Más Vendidos</h2>
+              <p class="text-xs text-stone-500">Top productos del período para decidir en qué invertir</p>
+            </div>
+            <select id="criterioRanking" onchange="actualizarDashboard()" class="px-2.5 py-1.5 bg-amber-50 border border-amber-200 rounded-xl text-xs font-extrabold text-amber-900 focus:outline-none">
+              <option value="cantidad">Por Cantidad (Lb/U)</option>
+              <option value="ventas">Por Dinero (Q)</option>
+              <option value="utilidad">Por Ganancia (Q)</option>
+            </select>
+          </div>
+
+          <div id="rankingMasVendidos" class="space-y-3 pt-1">
+            <p class="text-xs text-stone-400 text-center py-4">Registra ventas para ver el ranking de productos estrella.</p>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- INFORME DE VENTAS POR DÍA & DETALLE DEL PERÍODO                 -->
+        <!-- =============================================================== -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-extrabold text-stone-900">📤 Informe de Ventas por Día</h2>
+              <p class="text-xs text-stone-500">Toca un día para ver su resumen y detalle</p>
+            </div>
+            <button onclick="cargarDatos()" class="text-xs font-bold text-amber-600 hover:underline">Actualizar</button>
+          </div>
+
+          <div id="tablaVentasPorDia" class="divide-y divide-stone-100">
+            <p class="text-xs text-stone-400 text-center py-4">Aún no hay ventas registradas.</p>
+          </div>
+
+          <div class="pt-2 border-t border-stone-100">
+            <h3 id="tituloDetalleVentasPeriodo" class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-2">Detalle de Ventas en Período Elegido</h3>
+            <div id="detalleVentasPeriodo" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+              <p class="text-xs text-stone-400 text-center py-2">Sin ventas en este período.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- INFORME DE COMPRAS POR DÍA & DETALLE DEL PERÍODO                -->
+        <!-- =============================================================== -->
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
           <div class="flex items-center justify-between">
             <div>
               <h2 class="text-base font-extrabold text-stone-900">📥 Informe de Compras por Día</h2>
-              <p class="text-xs text-stone-500">Toca una fecha para ver el detalle de mercadería</p>
+              <p class="text-xs text-stone-500">Inversión en mercadería por fecha</p>
             </div>
-            <button onclick="cargarDatos()" class="text-xs font-bold text-amber-600 hover:underline">Actualizar</button>
           </div>
+
           <div id="tablaComprasPorDia" class="divide-y divide-stone-100">
             <p class="text-xs text-stone-400 text-center py-4">Cargando informe...</p>
           </div>
-        </div>
 
-        <!-- Detalle de Compras de la Fecha Seleccionada -->
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
-          <h3 class="text-sm font-extrabold text-stone-900">Detalle de Compras en Fecha Elegida</h3>
-          <div id="detalleComprasDia" class="space-y-2">
-            <p class="text-xs text-stone-400 text-center py-3">Sin compras en esta fecha.</p>
+          <div class="pt-2 border-t border-stone-100">
+            <h3 id="tituloDetalleComprasPeriodo" class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-2">Detalle de Compras en Período Elegido</h3>
+            <div id="detalleComprasDia" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+              <p class="text-xs text-stone-400 text-center py-2">Sin compras en este período.</p>
+            </div>
           </div>
         </div>
+
       </section>
 
       <!-- =================================================================== -->
@@ -318,7 +380,6 @@
           </div>
         </div>
 
-        <!-- Indicador inteligente de utilidad en venta o costo unitario en compra -->
         <div id="infoCalculoMov" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900"></div>
 
         <div id="grupoPagoCliente" class="grid grid-cols-2 gap-3">
@@ -349,7 +410,6 @@
       <!-- PESTAÑA 3: MANTENEDOR DE PRODUCTOS, PRECIOS Y STOCK                 -->
       <!-- =================================================================== -->
       <section id="vista-stock" class="hidden space-y-5">
-        <!-- Crear Nuevo Producto (Solo Admin) -->
         <div class="solo-admin bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-base font-extrabold text-stone-900">➕ Nuevo Producto en Catálogo</h2>
@@ -396,7 +456,6 @@
           </button>
         </div>
 
-        <!-- Lista y Mantenedor de Productos -->
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-stone-200 space-y-3">
           <div class="flex items-center justify-between">
             <div>
@@ -406,7 +465,6 @@
             <button onclick="cargarDatos()" class="text-xs font-bold text-amber-600 hover:underline">Actualizar</button>
           </div>
 
-          <!-- Buscador y Filtro de Categoría -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input type="text" id="buscarProdInput" oninput="renderizarProductos()" placeholder="🔍 Buscar producto..." class="w-full px-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs font-semibold focus:outline-none focus:border-amber-600" />
             <select id="filtroCatProd" onchange="renderizarProductos()" class="w-full px-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs font-bold focus:outline-none focus:border-amber-600">
@@ -477,7 +535,7 @@
 
   <script>
     // =========================================================================
-    // CONEXIÓN POSTGRESQL (SUPABASE) — POLLERÍA ZURI v2.1
+    // CONEXIÓN POSTGRESQL (SUPABASE) — POLLERÍA ZURI v2.2
     // =========================================================================
     const SUPABASE_URL = 'https://hvatnhfayqxvscybgbgb.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_gwt43thYLY9oyzQZg8HAlw_88Ux5Ic_';
@@ -488,6 +546,7 @@
     let productosCache = [];
     let movimientosCache = [];
     let pinActualAdmin = '1234';
+    let periodoDash = 'dia'; // 'dia' | 'semana' | 'mes'
     let sesionActual = JSON.parse(localStorage.getItem('zuri_sesion') || 'null');
 
     const hoyISO = new Date().toISOString().split('T')[0];
@@ -619,7 +678,7 @@
         .select('*, productos(nombre, categoria, costo_compra)')
         .order('fecha', { ascending: false })
         .order('created_at', { ascending: false })
-        .limit(300);
+        .limit(500);
 
       if (!errMov) {
         movimientosCache = movimientos || [];
@@ -656,42 +715,84 @@
     }
 
     // -------------------------------------------------------------------------
-    // 5. DASHBOARD, UTILIDADES & INFORME DE COMPRAS POR DÍA (ADMIN)
+    // 5. DASHBOARD DE VENTAS (DÍA / SEMANA / MES), RANKING & INFORMES
     // -------------------------------------------------------------------------
-    function actualizarDashboard() {
-      const fechaSel = document.getElementById('dashFecha').value;
-      const delDia = movimientosCache.filter(m => m.fecha === fechaSel);
+    function cambiarPeriodoDash(nuevoPeriodo) {
+      periodoDash = nuevoPeriodo;
+      ['dia', 'semana', 'mes'].forEach(p => {
+        const btn = document.getElementById(`btnPeriodo-${p}`);
+        if (p === nuevoPeriodo) {
+          btn.className = 'py-2 rounded-lg text-xs font-extrabold bg-white text-amber-700 shadow-sm transition';
+        } else {
+          btn.className = 'py-2 rounded-lg text-xs font-extrabold text-stone-600 hover:text-stone-900 transition';
+        }
+      });
+      actualizarDashboard();
+    }
 
-      const ventasDia = delDia.filter(m => m.tipo === 'venta');
-      const comprasDia = delDia.filter(m => m.tipo === 'compra');
+    function obtenerRangoFechas(fechaBaseISO, tipoPeriodo) {
+      if (tipoPeriodo === 'dia') {
+        return { inicio: fechaBaseISO, fin: fechaBaseISO, etiqueta: `Día: ${fechaBaseISO}` };
+      }
+      if (tipoPeriodo === 'mes') {
+        const prefijoMes = fechaBaseISO.slice(0, 7); // YYYY-MM
+        return { inicio: `${prefijoMes}-01`, fin: `${prefijoMes}-31`, etiqueta: `Mes completo: ${prefijoMes}` };
+      }
+      // Semana (Lunes a Domingo de la fecha seleccionada)
+      const [y, m, d] = fechaBaseISO.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const diaSem = dt.getDay(); // 0=Dom, 1=Lun...
+      const diffLunes = diaSem === 0 ? -6 : 1 - diaSem;
+      const lunes = new Date(y, m - 1, d + diffLunes);
+      const domingo = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 6);
+      const fmt = (obj) => `${obj.getFullYear()}-${String(obj.getMonth() + 1).padStart(2, '0')}-${String(obj.getDate()).padStart(2, '0')}`;
+      const ini = fmt(lunes);
+      const fin = fmt(domingo);
+      return { inicio: ini, fin: fin, etiqueta: `Semana: ${ini} al ${fin}` };
+    }
+
+    function actualizarDashboard() {
+      const fechaSel = document.getElementById('dashFecha').value || hoyISO;
+      const rango = obtenerRangoFechas(fechaSel, periodoDash);
+
+      document.getElementById('subtituloPeriodo').textContent = rango.etiqueta;
+
+      const sufijoTitulo = periodoDash === 'dia' ? 'del Día' : (periodoDash === 'semana' ? 'de la Semana' : 'del Mes');
+      document.getElementById('tituloKpiUtilidad').textContent = `💰 Utilidad Neta (Ganancia ${sufijoTitulo})`;
+      document.getElementById('tituloKpiVentas').textContent = `Ventas ${sufijoTitulo}`;
+      document.getElementById('tituloKpiCompras').textContent = `Compras ${sufijoTitulo}`;
+
+      const delPeriodo = movimientosCache.filter(m => m.fecha >= rango.inicio && m.fecha <= rango.fin);
+
+      const ventasPer = delPeriodo.filter(m => m.tipo === 'venta');
+      const comprasPer = delPeriodo.filter(m => m.tipo === 'compra');
       const todosFiados = movimientosCache.filter(m => m.tipo === 'venta' && m.estado_pago === 'fiado');
 
-      const sumVentas = ventasDia.reduce((acc, m) => acc + Number(m.total_q || 0), 0);
-      const sumCompras = comprasDia.reduce((acc, m) => acc + Number(m.total_q || 0), 0);
+      const sumVentas = ventasPer.reduce((acc, m) => acc + Number(m.total_q || 0), 0);
+      const sumCompras = comprasPer.reduce((acc, m) => acc + Number(m.total_q || 0), 0);
       const sumFiados = todosFiados.reduce((acc, m) => acc + Number(m.total_q || 0), 0);
       const netoCaja = sumVentas - sumCompras;
 
-      // Cálculo de Utilidad Neta (Ventas - Costo de la mercadería vendida)
-      let costoVendidoDia = 0;
-      ventasDia.forEach(v => {
+      // Utilidad neta del período
+      let costoVendidoPer = 0;
+      ventasPer.forEach(v => {
         const costoUnit = Number(v.costo_unitario) > 0
           ? Number(v.costo_unitario)
           : (v.productos ? Number(v.productos.costo_compra || 0) : 0);
-        costoVendidoDia += costoUnit * Number(v.cantidad || 0);
+        costoVendidoPer += costoUnit * Number(v.cantidad || 0);
       });
-      const utilidadDia = sumVentas - costoVendidoDia;
+      const utilidadPer = sumVentas - costoVendidoPer;
 
-      const kpiUtil = document.getElementById('kpiUtilidad');
-      kpiUtil.textContent = `Q ${utilidadDia.toFixed(2)}`;
+      document.getElementById('kpiUtilidad').textContent = `Q ${utilidadPer.toFixed(2)}`;
       document.getElementById('kpiUtilidadDetalle').textContent = sumVentas > 0
-        ? `Ventas: Q ${sumVentas.toFixed(2)} · Costo mercadería: Q ${costoVendidoDia.toFixed(2)}`
-        : 'Registra ventas en esta fecha para ver tu ganancia neta';
+        ? `Ventas: Q ${sumVentas.toFixed(2)} · Costo mercadería: Q ${costoVendidoPer.toFixed(2)}`
+        : 'Registra ventas en este período para ver tu ganancia neta';
 
       document.getElementById('kpiVentas').textContent = `Q ${sumVentas.toFixed(2)}`;
-      document.getElementById('kpiVentasCount').textContent = `${ventasDia.length} ventas`;
+      document.getElementById('kpiVentasCount').textContent = `${ventasPer.length} ventas`;
 
       document.getElementById('kpiCompras').textContent = `Q ${sumCompras.toFixed(2)}`;
-      document.getElementById('kpiComprasCount').textContent = `${comprasDia.length} compras`;
+      document.getElementById('kpiComprasCount').textContent = `${comprasPer.length} compras`;
 
       const kpiNeto = document.getElementById('kpiNeto');
       kpiNeto.textContent = `Q ${netoCaja.toFixed(2)}`;
@@ -700,27 +801,158 @@
       document.getElementById('kpiFiados').textContent = `Q ${sumFiados.toFixed(2)}`;
       document.getElementById('kpiFiadosCount').textContent = `${todosFiados.length} cuentas pendientes`;
 
-      // Informe agrupado de compras por día
-      const todasCompras = movimientosCache.filter(m => m.tipo === 'compra');
-      const porDia = {};
-      todasCompras.forEach(c => {
-        if (!porDia[c.fecha]) porDia[c.fecha] = { total: 0, items: 0, libras: 0 };
-        porDia[c.fecha].total += Number(c.total_q || 0);
-        porDia[c.fecha].items += 1;
-        porDia[c.fecha].libras += Number(c.cantidad || 0);
+      // -----------------------------------------------------------------------
+      // RANKING DE PRODUCTOS MÁS VENDIDOS (PARA DECIDIR EN QUÉ INVERTIR)
+      // -----------------------------------------------------------------------
+      const criterio = document.getElementById('criterioRanking').value;
+      const mapaProd = {};
+
+      ventasPer.forEach(v => {
+        const nombreP = v.productos ? v.productos.nombre : 'Producto';
+        const catP = v.productos ? v.productos.categoria : '';
+        if (!mapaProd[nombreP]) {
+          mapaProd[nombreP] = { nombre: nombreP, categoria: catP, cantidad: 0, ventasQ: 0, utilidadQ: 0, ops: 0 };
+        }
+        const cant = Number(v.cantidad || 0);
+        const totQ = Number(v.total_q || 0);
+        const cUnit = Number(v.costo_unitario) > 0
+          ? Number(v.costo_unitario)
+          : (v.productos ? Number(v.productos.costo_compra || 0) : 0);
+        const util = totQ - (cUnit * cant);
+
+        mapaProd[nombreP].cantidad += cant;
+        mapaProd[nombreP].ventasQ += totQ;
+        mapaProd[nombreP].utilidadQ += util;
+        mapaProd[nombreP].ops += 1;
       });
 
-      const fechasOrdenadas = Object.keys(porDia).sort((a, b) => b.localeCompare(a)).slice(0, 14);
-      const contenedorTabla = document.getElementById('tablaComprasPorDia');
+      const listaRanking = Object.values(mapaProd).sort((a, b) => {
+        if (criterio === 'ventas') return b.ventasQ - a.ventasQ;
+        if (criterio === 'utilidad') return b.utilidadQ - a.utilidadQ;
+        return b.cantidad - a.cantidad;
+      });
 
-      if (fechasOrdenadas.length === 0) {
-        contenedorTabla.innerHTML = '<p class="text-xs text-stone-400 text-center py-4">Aún no hay compras registradas.</p>';
+      const contenedorRanking = document.getElementById('rankingMasVendidos');
+      if (listaRanking.length === 0) {
+        contenedorRanking.innerHTML = '<p class="text-xs text-stone-400 text-center py-4">No hay ventas en este período. Cambia a Semana/Mes o registra ventas para ver qué se vende más.</p>';
       } else {
-        contenedorTabla.innerHTML = fechasOrdenadas.map(f => {
-          const info = porDia[f];
-          const esSeleccionada = f === fechaSel;
+        const maxValor = Math.max(...listaRanking.map(item =>
+          criterio === 'ventas' ? item.ventasQ : (criterio === 'utilidad' ? Math.max(0, item.utilidadQ) : item.cantidad)
+        ), 1);
+
+        contenedorRanking.innerHTML = listaRanking.slice(0, 10).map((item, idx) => {
+          const valActual = criterio === 'ventas' ? item.ventasQ : (criterio === 'utilidad' ? Math.max(0, item.utilidadQ) : item.cantidad);
+          const pctBarra = Math.max(8, Math.round((valActual / maxValor) * 100));
+          const medalla = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+
           return `
-            <div onclick="document.getElementById('dashFecha').value='${f}'; actualizarDashboard();" class="py-2.5 px-2 rounded-xl flex items-center justify-between cursor-pointer hover:bg-amber-50/70 transition ${esSeleccionada ? 'bg-amber-50 border border-amber-200' : ''}">
+            <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/80 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-extrabold">${medalla}</span>
+                  <div>
+                    <p class="text-xs font-extrabold text-stone-900">${item.nombre}</p>
+                    <p class="text-[11px] text-stone-500">${item.ops} ventas · Total vendido: Q ${item.ventasQ.toFixed(2)}</p>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <p class="text-xs font-extrabold text-amber-700">${item.cantidad.toFixed(1)} lb/u</p>
+                  <p class="text-[11px] font-bold ${item.utilidadQ >= 0 ? 'text-emerald-700' : 'text-red-600'}">Gana: Q ${item.utilidadQ.toFixed(2)}</p>
+                </div>
+              </div>
+              <div class="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full" style="width: ${pctBarra}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // -----------------------------------------------------------------------
+      // INFORME AGRUPADO DE VENTAS POR DÍA & DETALLE DEL PERÍODO
+      // -----------------------------------------------------------------------
+      const todasVentas = movimientosCache.filter(m => m.tipo === 'venta');
+      const ventasPorDia = {};
+      todasVentas.forEach(v => {
+        if (!ventasPorDia[v.fecha]) ventasPorDia[v.fecha] = { total: 0, items: 0, libras: 0, utilidad: 0 };
+        const cant = Number(v.cantidad || 0);
+        const totQ = Number(v.total_q || 0);
+        const cUnit = Number(v.costo_unitario) > 0
+          ? Number(v.costo_unitario)
+          : (v.productos ? Number(v.productos.costo_compra || 0) : 0);
+
+        ventasPorDia[v.fecha].total += totQ;
+        ventasPorDia[v.fecha].items += 1;
+        ventasPorDia[v.fecha].libras += cant;
+        ventasPorDia[v.fecha].utilidad += (totQ - (cUnit * cant));
+      });
+
+      const fechasVentasOrd = Object.keys(ventasPorDia).sort((a, b) => b.localeCompare(a)).slice(0, 14);
+      const tablaVentasEl = document.getElementById('tablaVentasPorDia');
+
+      if (fechasVentasOrd.length === 0) {
+        tablaVentasEl.innerHTML = '<p class="text-xs text-stone-400 text-center py-4">Aún no hay ventas registradas.</p>';
+      } else {
+        tablaVentasEl.innerHTML = fechasVentasOrd.map(f => {
+          const info = ventasPorDia[f];
+          const dentroRango = f >= rango.inicio && f <= rango.fin;
+          return `
+            <div onclick="document.getElementById('dashFecha').value='${f}'; actualizarDashboard();" class="py-2.5 px-2 rounded-xl flex items-center justify-between cursor-pointer hover:bg-emerald-50/70 transition ${dentroRango ? 'bg-emerald-50/80 border border-emerald-200' : ''}">
+              <div>
+                <p class="text-xs font-extrabold text-stone-800">${f}</p>
+                <p class="text-[11px] text-stone-500">${info.items} ventas · ${info.libras.toFixed(1)} lb/u · <span class="text-teal-700 font-bold">Gana: Q ${info.utilidad.toFixed(2)}</span></p>
+              </div>
+              <span class="text-sm font-extrabold text-emerald-700">Q ${info.total.toFixed(2)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('tituloDetalleVentasPeriodo').textContent = `Detalle de Ventas (${rango.etiqueta})`;
+      const detVentasEl = document.getElementById('detalleVentasPeriodo');
+      if (ventasPer.length === 0) {
+        detVentasEl.innerHTML = '<p class="text-xs text-stone-400 text-center py-2">No hubo ventas en este período.</p>';
+      } else {
+        detVentasEl.innerHTML = ventasPer.map(v => {
+          const cUnit = Number(v.costo_unitario) > 0
+            ? Number(v.costo_unitario)
+            : (v.productos ? Number(v.productos.costo_compra || 0) : 0);
+          const gan = Number(v.total_q) - (cUnit * Number(v.cantidad));
+          return `
+            <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-100 flex items-center justify-between text-xs">
+              <div>
+                <p class="font-bold text-stone-800">${v.productos ? v.productos.nombre : 'Producto'} (${Number(v.cantidad).toFixed(2)} lb/u)</p>
+                <p class="text-stone-500">${v.fecha} · Gana: <span class="text-teal-700 font-bold">Q ${gan.toFixed(2)}</span> ${v.cliente_proveedor ? '· Cli: ' + v.cliente_proveedor : ''} ${v.estado_pago === 'fiado' ? '· ⏳ FIADO' : ''}</p>
+              </div>
+              <span class="font-extrabold text-emerald-700">Q ${Number(v.total_q).toFixed(2)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // -----------------------------------------------------------------------
+      // INFORME AGRUPADO DE COMPRAS POR DÍA & DETALLE DEL PERÍODO
+      // -----------------------------------------------------------------------
+      const todasCompras = movimientosCache.filter(m => m.tipo === 'compra');
+      const comprasPorDia = {};
+      todasCompras.forEach(c => {
+        if (!comprasPorDia[c.fecha]) comprasPorDia[c.fecha] = { total: 0, items: 0, libras: 0 };
+        comprasPorDia[c.fecha].total += Number(c.total_q || 0);
+        comprasPorDia[c.fecha].items += 1;
+        comprasPorDia[c.fecha].libras += Number(c.cantidad || 0);
+      });
+
+      const fechasComprasOrd = Object.keys(comprasPorDia).sort((a, b) => b.localeCompare(a)).slice(0, 14);
+      const contenedorTablaCompras = document.getElementById('tablaComprasPorDia');
+
+      if (fechasComprasOrd.length === 0) {
+        contenedorTablaCompras.innerHTML = '<p class="text-xs text-stone-400 text-center py-4">Aún no hay compras registradas.</p>';
+      } else {
+        contenedorTablaCompras.innerHTML = fechasComprasOrd.map(f => {
+          const info = comprasPorDia[f];
+          const dentroRango = f >= rango.inicio && f <= rango.fin;
+          return `
+            <div onclick="document.getElementById('dashFecha').value='${f}'; actualizarDashboard();" class="py-2.5 px-2 rounded-xl flex items-center justify-between cursor-pointer hover:bg-amber-50/70 transition ${dentroRango ? 'bg-amber-50 border border-amber-200' : ''}">
               <div>
                 <p class="text-xs font-extrabold text-stone-800">${f}</p>
                 <p class="text-[11px] text-stone-500">${info.items} compras · ${info.libras.toFixed(1)} lb/u ingresadas</p>
@@ -731,18 +963,18 @@
         }).join('');
       }
 
-      // Detalle de compras del día seleccionado
+      document.getElementById('tituloDetalleComprasPeriodo').textContent = `Detalle de Compras (${rango.etiqueta})`;
       const detCompras = document.getElementById('detalleComprasDia');
-      if (comprasDia.length === 0) {
-        detCompras.innerHTML = '<p class="text-xs text-stone-400 text-center py-2">No hubo compras en esta fecha.</p>';
+      if (comprasPer.length === 0) {
+        detCompras.innerHTML = '<p class="text-xs text-stone-400 text-center py-2">No hubo compras en este período.</p>';
       } else {
-        detCompras.innerHTML = comprasDia.map(c => {
+        detCompras.innerHTML = comprasPer.map(c => {
           const cUnit = Number(c.cantidad) > 0 ? (Number(c.total_q) / Number(c.cantidad)) : 0;
           return `
             <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-100 flex items-center justify-between text-xs">
               <div>
                 <p class="font-bold text-stone-800">${c.productos ? c.productos.nombre : 'Producto'} (${Number(c.cantidad).toFixed(2)} lb/u)</p>
-                <p class="text-stone-500">Costo unit: Q ${cUnit.toFixed(2)} · ${c.cliente_proveedor ? 'Prov: ' + c.cliente_proveedor : ''}</p>
+                <p class="text-stone-500">${c.fecha} · Costo unit: Q ${cUnit.toFixed(2)} ${c.cliente_proveedor ? '· Prov: ' + c.cliente_proveedor : ''}</p>
               </div>
               <span class="font-extrabold text-amber-700">Q ${Number(c.total_q).toFixed(2)}</span>
             </div>
@@ -1029,7 +1261,6 @@
         return alert('Error al guardar: ' + errInsert.message);
       }
 
-      // Actualizar stock (y costo_compra si fue una compra con monto)
       if (prodActual) {
         const stockAnterior = Number(prodActual.stock) || 0;
         const nuevoStock = tipo === 'compra'
