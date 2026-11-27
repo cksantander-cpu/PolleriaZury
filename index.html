@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pollería Zuri v2.6 — Control Diario, Semanal & Inventario</title>
+  <title>Pollería Zuri v2.7 — Control Diario, Semanal & Inventario</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -34,7 +34,7 @@
         </div>
         <div class="flex items-center justify-center gap-2">
           <h1 class="text-2xl font-extrabold tracking-tight">Pollería Zuri</h1>
-          <span class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold">v2.6</span>
+          <span class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold">v2.7</span>
         </div>
         <p class="text-emerald-100 text-xs font-medium mt-1">Control Diario, Semanal, Precios y Stock</p>
       </div>
@@ -174,7 +174,7 @@
             <div class="flex items-center gap-1.5">
               <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Pollería Zuri</h1>
               <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-black/25 text-emerald-100 border border-white/15">
-                v2.6
+                v2.7
               </span>
               <span id="badgeRol" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-white/20 dark:bg-emerald-500/20 text-white dark:text-emerald-300">
                 Admin
@@ -591,7 +591,7 @@
 
   <script>
     // =========================================================================
-    // CONEXIÓN POSTGRESQL (SUPABASE) — POLLERÍA ZURI v2.6
+    // CONEXIÓN POSTGRESQL (SUPABASE) — POLLERÍA ZURI v2.7
     // =========================================================================
     const SUPABASE_URL = 'https://hvatnhfayqxvscybgbgb.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_gwt43thYLY9oyzQZg8HAlw_88Ux5Ic_';
@@ -775,7 +775,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 3. CARGA DE DATOS DESDE POSTGRESQL
+    // 3. CARGA DE DATOS DESDE POSTGRESQL (BLINDADA CONTRA PGRST201)
     // -------------------------------------------------------------------------
     async function cargarDatos() {
       const badge = document.getElementById('estadoConexion');
@@ -800,17 +800,34 @@
       renderizarProductos();
       evaluarAlertasStock();
 
+      // Consulta directa sin JOIN automático para evitar bloqueos PGRST201 de caché PostgREST
       const { data: movimientos, error: errMov } = await db
         .from('movimientos')
-        .select('*, productos(nombre, categoria, costo_compra)')
+        .select('*')
         .order('fecha', { ascending: false })
-        .order('created_at', { ascending: false })
-        .limit(500);
+        .limit(800);
 
       if (errMov) {
         console.error('Error cargando movimientos:', errMov);
       } else {
-        movimientosCache = movimientos || [];
+        const mapaProductos = new Map(productosCache.map(p => [String(p.id), p]));
+        const listaEnriquecida = (movimientos || []).map(m => {
+          const prod = mapaProductos.get(String(m.producto_id));
+          return {
+            ...m,
+            productos: prod
+              ? { nombre: prod.nombre, categoria: prod.categoria, costo_compra: prod.costo_compra }
+              : { nombre: 'Producto #' + m.producto_id, categoria: '', costo_compra: 0 }
+          };
+        });
+
+        // Ordenar por fecha descendente y luego por ID descendente
+        listaEnriquecida.sort((a, b) => {
+          if (a.fecha !== b.fecha) return b.fecha.localeCompare(a.fecha);
+          return Number(b.id || 0) - Number(a.id || 0);
+        });
+
+        movimientosCache = listaEnriquecida;
         renderizarHistorial();
         if (sesionActual && sesionActual.rol === 'admin') {
           actualizarDashboard();
