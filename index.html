@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pollería Zuri v2.8 — Control Diario, Semanal & Inventario</title>
+  <title>Pollería Zuri v2.9 — Control Diario, Semanal & Inventario</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -34,7 +34,7 @@
         </div>
         <div class="flex items-center justify-center gap-2">
           <h1 class="text-2xl font-extrabold tracking-tight">Pollería Zuri</h1>
-          <span class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold">v2.8</span>
+          <span class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold">v2.9</span>
         </div>
         <p class="text-emerald-100 text-xs font-medium mt-1">Control Diario, Semanal, Precios y Stock</p>
       </div>
@@ -171,7 +171,7 @@
             <div class="flex items-center gap-1.5">
               <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Pollería Zuri</h1>
               <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-black/25 text-emerald-100 border border-white/15">
-                v2.8
+                v2.9
               </span>
               <span id="badgeRol" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-white/20 dark:bg-emerald-500/20 text-white dark:text-emerald-300">
                 Admin
@@ -596,7 +596,7 @@
 
   <script>
     // =========================================================================
-    // CONEXIÓN POSTGRESQL (SUPABASE) — POLLERÍA ZURI v2.8
+    // CONEXIÓN POSTGRESQL (SUPABASE) — POLLERÍA ZURI v2.9
     // =========================================================================
     const SUPABASE_URL = 'https://hvatnhfayqxvscybgbgb.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_gwt43thYLY9oyzQZg8HAlw_88Ux5Ic_';
@@ -613,6 +613,17 @@
     const hoyISO = new Date().toISOString().split('T')[0];
     document.getElementById('movFecha').value = hoyISO;
     document.getElementById('dashFecha').value = hoyISO;
+
+    // Formato visual estándar: "Amarillo (Pollo)" sin alterar el nombre en SQL
+    function formatearNombreConCategoria(nombre, categoria) {
+      const nom = (nombre || '').trim();
+      const cat = (categoria || '').trim();
+      if (!nom) return 'Producto';
+      if (!cat || cat.toLowerCase() === 'sin categoría') return nom;
+      const sufijo = `(${cat.toLowerCase()})`;
+      if (nom.toLowerCase().endsWith(sufijo)) return nom;
+      return `${nom} (${cat})`;
+    }
 
     // -------------------------------------------------------------------------
     // 0. GESTIÓN DE TEMA: VERDE CLARO / MODO OSCURO
@@ -786,7 +797,6 @@
     async function cargarDatos() {
       const badge = document.getElementById('estadoConexion');
 
-      // 3.1 Cargar Categorías desde SQL
       const { data: categorias, error: errCat } = await db
         .from('categorias')
         .select('*')
@@ -799,7 +809,6 @@
         renderizarCategorias();
       }
 
-      // 3.2 Cargar Productos desde SQL y cruzar con categoriasCache
       const { data: productos, error: errProd } = await db
         .from('productos')
         .select('*')
@@ -818,21 +827,22 @@
       const mapaCategorias = new Map(categoriasCache.map(c => [String(c.id), c.nombre]));
       productosCache = (productos || []).map(p => {
         const nombreCatRel = p.categoria_id ? mapaCategorias.get(String(p.categoria_id)) : null;
+        const catFinal = nombreCatRel || p.categoria || 'Sin categoría';
         return {
           ...p,
-          categoria_nombre: nombreCatRel || p.categoria || 'Sin categoría'
+          categoria_nombre: catFinal,
+          nombre_visible: formatearNombreConCategoria(p.nombre, catFinal)
         };
       });
 
       productosCache.sort((a, b) => {
         const cmpCat = a.categoria_nombre.localeCompare(b.categoria_nombre);
-        return cmpCat !== 0 ? cmpCat : a.nombre.localeCompare(b.nombre);
+        return cmpCat !== 0 ? cmpCat : a.nombre_visible.localeCompare(b.nombre_visible);
       });
 
       renderizarProductos();
       evaluarAlertasStock();
 
-      // 3.3 Cargar Movimientos directos y cruzar con productosCache
       const { data: movimientos, error: errMov } = await db
         .from('movimientos')
         .select('*')
@@ -848,7 +858,7 @@
           return {
             ...m,
             productos: prod
-              ? { nombre: prod.nombre, categoria: prod.categoria_nombre, costo_compra: prod.costo_compra }
+              ? { nombre: prod.nombre_visible, categoria: prod.categoria_nombre, costo_compra: prod.costo_compra }
               : { nombre: 'Producto #' + m.producto_id, categoria: '', costo_compra: 0 }
           };
         });
@@ -988,7 +998,6 @@
       document.getElementById('subtituloSemanaDash').textContent = `Semana: ${semana.inicio} al ${semana.fin}`;
       document.getElementById('tituloBloqueDia').textContent = `📅 En este Día (${fechaSel})`;
 
-      // --- 1. CÁLCULOS DEL DÍA EXACTO ---
       const movsDia = movimientosCache.filter(m => m.fecha === fechaSel);
       const ventasDia = movsDia.filter(m => m.tipo === 'venta');
       const comprasDia = movsDia.filter(m => m.tipo === 'compra');
@@ -1011,7 +1020,6 @@
       document.getElementById('diaComprasLbs').textContent = `${diaComprasLbs.toFixed(1)} libras compradas`;
       document.getElementById('badgeGananciaDia').textContent = `Ganancia día: Q ${gananciaDia.toFixed(2)}`;
 
-      // --- 2. CÁLCULOS DE LA SEMANA COMPLETA SUMADA ---
       const movsSem = movimientosCache.filter(m => m.fecha >= semana.inicio && m.fecha <= semana.fin);
       const ventasSem = movsSem.filter(m => m.tipo === 'venta');
       const comprasSem = movsSem.filter(m => m.tipo === 'compra');
@@ -1037,7 +1045,6 @@
       document.getElementById('semComprasQ').textContent = `Q ${semComprasQ.toFixed(2)}`;
       document.getElementById('semComprasLbs').textContent = `${semComprasLbs.toFixed(1)} lb compradas`;
 
-      // --- 3. LO QUE TENGO TODAVÍA (STOCK VIVO POR PRODUCTO) ---
       const contStockVivo = document.getElementById('resumenStockVivo');
       if (productosCache.length === 0) {
         contStockVivo.innerHTML = '<p class="text-xs text-slate-400 col-span-2 text-center py-2">Sin productos cargados.</p>';
@@ -1049,14 +1056,13 @@
           const bajo = st <= min;
           return `
             <div class="p-2.5 rounded-xl border ${bajo ? 'border-amber-300/80 dark:border-amber-800/60 bg-amber-50/50 dark:bg-amber-950/20' : 'border-emerald-100 dark:border-slate-800 bg-emerald-50/40 dark:bg-slate-800/50'} flex items-center justify-between gap-1.5">
-              <span class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">${p.nombre}</span>
+              <span class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">${p.nombre_visible}</span>
               <span class="text-xs font-extrabold whitespace-nowrap ${bajo ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'}">${st.toFixed(1)} lb</span>
             </div>
           `;
         }).join('');
       }
 
-      // --- 4. RANKING DE PRODUCTOS MÁS VENDIDOS EN LA SEMANA ---
       const criterio = document.getElementById('criterioRanking').value;
       const mapaProd = {};
 
@@ -1116,7 +1122,6 @@
         }).join('');
       }
 
-      // --- 5. DETALLE DE VENTAS Y COMPRAS DE LA SEMANA ---
       const detVentasEl = document.getElementById('detalleVentasPeriodo');
       if (ventasSem.length === 0) {
         detVentasEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">Sin ventas en esta semana.</p>';
@@ -1173,13 +1178,13 @@
       }
 
       select.innerHTML = productosCache.map(p =>
-        `<option value="${p.id}" data-precio="${p.precio_venta || 0}" data-costo="${p.costo_compra || 0}" data-stock="${p.stock || 0}">${p.nombre} — Venta: Q${Number(p.precio_venta || 0).toFixed(2)} (Hay: ${Number(p.stock).toFixed(1)} lb)</option>`
+        `<option value="${p.id}" data-precio="${p.precio_venta || 0}" data-costo="${p.costo_compra || 0}" data-stock="${p.stock || 0}">${p.nombre_visible} — Venta: Q${Number(p.precio_venta || 0).toFixed(2)} (Hay: ${Number(p.stock).toFixed(1)} lb)</option>`
       ).join('');
 
       const esAdmin = sesionActual && sesionActual.rol === 'admin';
 
       const filtrados = productosCache.filter(p => {
-        const coincideTexto = p.nombre.toLowerCase().includes(textoBusq);
+        const coincideTexto = p.nombre_visible.toLowerCase().includes(textoBusq) || p.nombre.toLowerCase().includes(textoBusq);
         const coincideCat = catIdFiltro === 'todas' || String(p.categoria_id) === String(catIdFiltro);
         return coincideTexto && coincideCat;
       });
@@ -1201,7 +1206,7 @@
           <div class="py-3.5 flex items-center justify-between gap-2">
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-1.5">
-                <p class="font-extrabold text-slate-800 dark:text-white text-sm">${p.nombre}</p>
+                <p class="font-extrabold text-slate-800 dark:text-white text-sm">${p.nombre_visible}</p>
                 ${venta <= 0 ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">Poner precio</span>' : ''}
               </div>
               <p class="text-xs text-slate-500 dark:text-slate-400">${p.categoria_nombre}</p>
@@ -1225,7 +1230,7 @@
                 <button onclick="abrirModalEditar(${p.id})" class="p-2 rounded-xl bg-emerald-100 dark:bg-slate-800 hover:bg-emerald-200 dark:hover:bg-slate-700 text-emerald-900 dark:text-emerald-300 text-xs font-bold transition" title="Editar precio y stock">
                   ✏️
                 </button>
-                <button onclick="eliminarProducto(${p.id}, '${p.nombre.replace(/'/g, "\\'")}')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-red-100 dark:hover:bg-red-950 text-slate-500 hover:text-red-600 text-xs font-bold transition" title="Eliminar">
+                <button onclick="eliminarProducto(${p.id}, '${p.nombre_visible.replace(/'/g, "\\'")}')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-red-100 dark:hover:bg-red-950 text-slate-500 hover:text-red-600 text-xs font-bold transition" title="Eliminar">
                   ✕
                 </button>
               ` : ''}
@@ -1499,7 +1504,7 @@
       const stockAnterior = prodActual ? (Number(prodActual.stock) || 0) : 0;
 
       if ((tipo === 'venta' || tipo === 'merma') && cantidad > stockAnterior) {
-        return alert(`No hay suficiente inventario de "${prodActual.nombre}".\nStock actual: ${stockAnterior.toFixed(1)} lb.\nAjusta el inventario primero si ingresó mercadería.`);
+        return alert(`No hay suficiente inventario de "${prodActual.nombre_visible}".\nStock actual: ${stockAnterior.toFixed(1)} lb.\nAjusta el inventario primero si ingresó mercadería.`);
       }
 
       let costo_unitario = prodActual ? Number(prodActual.costo_compra || 0) : 0;
