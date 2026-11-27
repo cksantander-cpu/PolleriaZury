@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pollería Zuri v2.3 — Gestión, Ventas & Utilidades</title>
+  <title>Pollería Zuri v2.6 — Control Diario, Semanal & Inventario</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -32,21 +32,24 @@
         <div class="w-16 h-16 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center text-4xl mx-auto mb-3 shadow-inner">
           🍗
         </div>
-        <h1 class="text-2xl font-extrabold tracking-tight">Pollería Zuri</h1>
-        <p class="text-emerald-100 text-xs font-medium mt-1">Control Semanal, Precios y Utilidades · v2.3</p>
+        <div class="flex items-center justify-center gap-2">
+          <h1 class="text-2xl font-extrabold tracking-tight">Pollería Zuri</h1>
+          <span class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold">v2.6</span>
+        </div>
+        <p class="text-emerald-100 text-xs font-medium mt-1">Control Diario, Semanal, Precios y Stock</p>
       </div>
 
       <div class="p-6 space-y-5">
         <div>
-          <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Tu Nombre (Opcional)</label>
-          <input type="text" id="loginNombre" placeholder="Ej: Lesly, Mostrador..." class="w-full px-4 py-3 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-800 dark:text-white focus:outline-none focus:border-emerald-500" />
+          <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Tu Nombre (Quien registra)</label>
+          <input type="text" id="loginNombre" placeholder="Ej: Lesly, María, Juan..." class="w-full px-4 py-3 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-800 dark:text-white focus:outline-none focus:border-emerald-500" />
         </div>
 
         <div class="grid grid-cols-1 gap-3">
           <div class="p-4 rounded-2xl border-2 border-emerald-500/30 dark:border-emerald-500/40 bg-emerald-50/70 dark:bg-emerald-950/30 space-y-3">
             <div>
               <p class="font-extrabold text-slate-900 dark:text-white text-sm">👑 Administrador (Lesly / Dueño)</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Resumen semanal, sugerencia de precios y utilidades</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Resumen día + semana, precios, compras y ganancias</p>
             </div>
             <div class="flex gap-2">
               <input type="password" inputmode="numeric" id="loginPin" placeholder="PIN (ej: 1234)" class="flex-1 px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-sm font-bold tracking-widest text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
@@ -59,7 +62,7 @@
           <button onclick="ingresarVendedor()" class="w-full p-4 rounded-2xl border border-emerald-200 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-slate-700 bg-white dark:bg-slate-800/60 hover:bg-emerald-50/40 text-left flex items-center justify-between transition">
             <div>
               <p class="font-extrabold text-slate-800 dark:text-slate-200 text-sm">🛒 Modo Vendedor / Mostrador</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Registrar ventas y consultar precios y stock</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Escribe tu nombre arriba para anotar ventas</p>
             </div>
             <span class="text-emerald-600 dark:text-emerald-400 font-extrabold text-lg">→</span>
           </button>
@@ -113,7 +116,6 @@
           </div>
         </div>
 
-        <!-- Botones de Sugerencia Automática de Precio -->
         <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-slate-800/80 border border-emerald-200 dark:border-slate-700 space-y-2">
           <p class="text-[11px] font-bold text-emerald-800 dark:text-emerald-300">💡 Sugerir precio de venta según tu costo:</p>
           <div class="grid grid-cols-3 gap-2">
@@ -135,7 +137,7 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Stock Físico Actual</label>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Lo que tengo todavía</label>
             <input type="number" step="0.01" id="editProdStock" class="w-full p-2.5 bg-emerald-50/40 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-sm font-extrabold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
           </div>
           <div>
@@ -161,7 +163,7 @@
   <!-- ===================================================================== -->
   <div id="appPrincipal" class="hidden">
 
-    <!-- Header Limpio Verde Claro / Oscuro -->
+    <!-- Header Limpio con Versión Visible -->
     <header class="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950 text-white px-4 py-3.5 shadow-md border-b border-emerald-500/30 dark:border-slate-800">
       <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
@@ -171,6 +173,9 @@
           <div>
             <div class="flex items-center gap-1.5">
               <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Pollería Zuri</h1>
+              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-black/25 text-emerald-100 border border-white/15">
+                v2.6
+              </span>
               <span id="badgeRol" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-white/20 dark:bg-emerald-500/20 text-white dark:text-emerald-300">
                 Admin
               </span>
@@ -203,7 +208,7 @@
           ➕ Registrar
         </button>
         <button onclick="cambiarTab('stock')" id="tab-stock" class="flex-1 py-3.5 px-3 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white whitespace-nowrap">
-          📦 Productos <span id="contadorAlertasTab" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-amber-500 text-white rounded-full">0</span>
+          📦 Inventario <span id="contadorAlertasTab" class="hidden ml-1 px-1.5 py-0.5 text-[10px] bg-amber-500 text-white rounded-full">0</span>
         </button>
         <button onclick="cambiarTab('historial')" id="tab-historial" class="flex-1 py-3.5 px-3 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white whitespace-nowrap">
           🧾 Historial
@@ -217,77 +222,113 @@
     <main class="max-w-xl mx-auto p-4 space-y-5">
 
       <!-- =================================================================== -->
-      <!-- PESTAÑA 1: DASHBOARD SEMANAL / DIARIO / MENSUAL                     -->
+      <!-- PESTAÑA 1: RESUMEN SIMULTÁNEO DÍA + SEMANA COMPLETA & INVENTARIO    -->
       <!-- =================================================================== -->
       <section id="vista-dashboard" class="solo-admin space-y-5">
 
-        <!-- Selector de Período (Por defecto: Semana) -->
+        <!-- Selector de Fecha + Accesos Rápidos -->
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <p class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 uppercase">Control de Pollería Zuri</p>
-              <p id="subtituloPeriodo" class="text-xs font-extrabold text-slate-800 dark:text-slate-200 mt-0.5">Semana actual</p>
+              <p class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 uppercase">Elige una fecha</p>
+              <p id="subtituloSemanaDash" class="text-xs font-extrabold text-slate-800 dark:text-slate-200 mt-0.5">Semana actual</p>
             </div>
             <input type="date" id="dashFecha" onchange="actualizarDashboard()" class="px-3 py-2 bg-emerald-50/70 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-bold text-slate-800 dark:text-white focus:outline-none focus:border-emerald-600" />
           </div>
 
-          <div class="grid grid-cols-3 gap-2 bg-emerald-100/70 dark:bg-slate-800 p-1 rounded-xl">
-            <button onclick="cambiarPeriodoDash('semana')" id="btnPeriodo-semana" class="py-2 rounded-lg text-xs font-extrabold bg-white dark:bg-emerald-600 text-emerald-700 dark:text-white shadow-sm transition">
-              🗓️ Semana
+          <!-- Botones directos para ir a anotar Compra o Venta -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button onclick="irARegistrar('venta')" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
+              📤 Anotar Venta (Salieron lb)
             </button>
-            <button onclick="cambiarPeriodoDash('dia')" id="btnPeriodo-dia" class="py-2 rounded-lg text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition">
-              📅 Día
-            </button>
-            <button onclick="cambiarPeriodoDash('mes')" id="btnPeriodo-mes" class="py-2 rounded-lg text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition">
-              📆 Mes
+            <button onclick="irARegistrar('compra')" class="py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm transition">
+              📥 Anotar Compra (Entraron lb)
             </button>
           </div>
         </div>
 
-        <!-- Tarjeta Principal de Ganancia Real -->
-        <div class="bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 dark:from-emerald-900 dark:via-emerald-800 dark:to-teal-900 text-white p-5 rounded-2xl shadow-md">
+        <!-- =============================================================== -->
+        <!-- BLOQUE 1: RESUMEN DEL DÍA ELEGIDO                               -->
+        <!-- =============================================================== -->
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border-2 border-emerald-300/70 dark:border-emerald-800/70 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 id="tituloBloqueDia" class="text-sm font-extrabold text-emerald-800 dark:text-emerald-300">📅 En este Día</h2>
+            <span id="badgeGananciaDia" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
+              Ganancia: Q 0.00
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-slate-800/80 border border-emerald-200/60 dark:border-slate-700">
+              <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase">Vendiste en el día</p>
+              <p id="diaVentasQ" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">Q 0.00</p>
+              <p id="diaVentasLbs" class="text-xs font-bold text-slate-700 dark:text-slate-300 mt-0.5">0.0 libras vendidas</p>
+            </div>
+
+            <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-slate-800/80 border border-amber-200/60 dark:border-slate-700">
+              <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase">Compraste en el día</p>
+              <p id="diaComprasQ" class="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">Q 0.00</p>
+              <p id="diaComprasLbs" class="text-xs font-bold text-slate-700 dark:text-slate-300 mt-0.5">0.0 libras compradas</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- BLOQUE 2: SEMANA COMPLETA SUMADA (LUNES A DOMINGO)              -->
+        <!-- =============================================================== -->
+        <div class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 dark:from-emerald-950 dark:via-slate-900 dark:to-teal-950 text-white p-5 rounded-2xl shadow-md border border-emerald-500/40 dark:border-emerald-800 space-y-4">
           <div class="flex items-center justify-between">
             <div>
-              <p id="tituloKpiUtilidad" class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">💰 Ganancia Neta de la Semana</p>
-              <p id="kpiUtilidad" class="text-3xl font-extrabold mt-1">Q 0.00</p>
-              <p id="kpiUtilidadDetalle" class="text-xs text-emerald-50/90 mt-1">Ventas menos costo de mercadería</p>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">🗓️ Semana Completa Sumada</p>
+              <p id="semGananciaQ" class="text-3xl font-extrabold mt-0.5">Q 0.00</p>
+              <p class="text-xs text-emerald-100/90">Ganancia neta de la semana</p>
             </div>
-            <div class="text-3xl bg-white/20 p-3 rounded-2xl">📈</div>
+            <div class="text-right">
+              <span class="inline-block px-2.5 py-1 rounded-xl bg-white/15 text-xs font-bold">
+                Fiados: <span id="semFiadosQ">Q 0.00</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-2 border-t border-white/20">
+            <div class="bg-black/15 p-3 rounded-xl">
+              <p class="text-[11px] font-bold uppercase text-emerald-100">Total Ventas Semana</p>
+              <p id="semVentasQ" class="text-lg font-extrabold mt-0.5">Q 0.00</p>
+              <p id="semVentasLbs" class="text-xs text-emerald-100 font-semibold">0.0 lb salidas</p>
+            </div>
+
+            <div class="bg-black/15 p-3 rounded-xl">
+              <p class="text-[11px] font-bold uppercase text-amber-200">Total Compras Semana</p>
+              <p id="semComprasQ" class="text-lg font-extrabold mt-0.5">Q 0.00</p>
+              <p id="semComprasLbs" class="text-xs text-amber-100 font-semibold">0.0 lb entradas</p>
+            </div>
           </div>
         </div>
 
-        <!-- Tarjetas KPI Secundarias -->
-        <div class="grid grid-cols-2 gap-3">
-          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800">
-            <p id="tituloKpiVentas" class="text-[11px] font-bold uppercase text-slate-400">Ventas Semana</p>
-            <p id="kpiVentas" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">Q 0.00</p>
-            <p id="kpiVentasCount" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">0 libras vendidas</p>
+        <!-- =============================================================== -->
+        <!-- BLOQUE 3: LO QUE TENGO TODAVÍA (INVENTARIO VIVO POR PRODUCTO)   -->
+        <!-- =============================================================== -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">📦 Lo que tengo todavía (Stock)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Libras/unidades disponibles hoy después de ventas</p>
+            </div>
+            <button onclick="cambiarTab('stock')" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">Ver todo</button>
           </div>
 
-          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800">
-            <p id="tituloKpiCompras" class="text-[11px] font-bold uppercase text-slate-400">Compras Semana</p>
-            <p id="kpiCompras" class="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">Q 0.00</p>
-            <p id="kpiComprasCount" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">0 libras compradas</p>
-          </div>
-
-          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800">
-            <p class="text-[11px] font-bold uppercase text-slate-400">Balance Caja</p>
-            <p id="kpiNeto" class="text-xl font-extrabold text-slate-900 dark:text-white mt-1">Q 0.00</p>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Ventas - Compras</p>
-          </div>
-
-          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800">
-            <p class="text-[11px] font-bold uppercase text-slate-400">Fiados Pendientes</p>
-            <p id="kpiFiados" class="text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">Q 0.00</p>
-            <p id="kpiFiadosCount" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Por cobrar</p>
+          <div id="resumenStockVivo" class="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1">
+            <p class="text-xs text-slate-400 col-span-2 text-center py-3">Cargando inventario...</p>
           </div>
         </div>
 
-        <!-- RANKING: PRODUCTOS MÁS VENDIDOS (EN QUÉ INVERTIR) -->
+        <!-- =============================================================== -->
+        <!-- BLOQUE 4: QUÉ SE VENDE MÁS EN LA SEMANA                         -->
+        <!-- =============================================================== -->
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">🏆 Qué se Vende Más</h2>
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">🏆 Qué se Vende Más (Semana)</h2>
               <p class="text-xs text-slate-500 dark:text-slate-400">Para decidir en qué invertir más mercadería</p>
             </div>
             <select id="criterioRanking" onchange="actualizarDashboard()" class="px-2.5 py-1.5 bg-emerald-50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-xs font-extrabold text-emerald-800 dark:text-emerald-300 focus:outline-none">
@@ -298,47 +339,30 @@
           </div>
 
           <div id="rankingMasVendidos" class="space-y-3 pt-1">
-            <p class="text-xs text-slate-400 text-center py-4">Registra tus ventas para ver los productos estrella.</p>
+            <p class="text-xs text-slate-400 text-center py-4">Aún no hay ventas en esta semana.</p>
           </div>
         </div>
 
-        <!-- INFORME DE VENTAS -->
-        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
+        <!-- =============================================================== -->
+        <!-- BLOQUE 5: DETALLE DE VENTAS Y COMPRAS DE LA SEMANA              -->
+        <!-- =============================================================== -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-4">
           <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">📤 Resumen de Ventas</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Libras vendidas y ganancia por fecha</p>
-            </div>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">📋 Movimientos de la Semana</h2>
             <button onclick="cargarDatos()" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">Actualizar</button>
           </div>
 
-          <div id="tablaVentasPorDia" class="divide-y divide-emerald-100 dark:divide-slate-800">
-            <p class="text-xs text-slate-400 text-center py-4">Aún no hay ventas registradas.</p>
-          </div>
-
-          <div class="pt-2 border-t border-emerald-100 dark:border-slate-800">
-            <h3 id="tituloDetalleVentasPeriodo" class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Detalle de Ventas del Período</h3>
-            <div id="detalleVentasPeriodo" class="space-y-2 max-h-64 overflow-y-auto pr-1">
-              <p class="text-xs text-slate-400 text-center py-2">Sin ventas en este período.</p>
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2">📤 Ventas de la Semana</h3>
+            <div id="detalleVentasPeriodo" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+              <p class="text-xs text-slate-400 text-center py-2">Sin ventas en esta semana.</p>
             </div>
           </div>
-        </div>
 
-        <!-- INFORME DE COMPRAS -->
-        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
-          <div>
-            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">📥 Resumen de Compras</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Libras compradas e inversión por fecha</p>
-          </div>
-
-          <div id="tablaComprasPorDia" class="divide-y divide-emerald-100 dark:divide-slate-800">
-            <p class="text-xs text-slate-400 text-center py-4">Cargando compras...</p>
-          </div>
-
-          <div class="pt-2 border-t border-emerald-100 dark:border-slate-800">
-            <h3 id="tituloDetalleComprasPeriodo" class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Detalle de Compras del Período</h3>
-            <div id="detalleComprasDia" class="space-y-2 max-h-64 overflow-y-auto pr-1">
-              <p class="text-xs text-slate-400 text-center py-2">Sin compras en este período.</p>
+          <div class="pt-3 border-t border-emerald-100 dark:border-slate-800">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-2">📥 Compras de la Semana</h3>
+            <div id="detalleComprasDia" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+              <p class="text-xs text-slate-400 text-center py-2">Sin compras en esta semana.</p>
             </div>
           </div>
         </div>
@@ -350,16 +374,26 @@
       <!-- =================================================================== -->
       <section id="vista-movimientos" class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Registrar Movimiento</h2>
-          <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Fácil y rápido</span>
+          <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Anotar Movimiento</h2>
+          <span id="badgeResponsableForm" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950 px-2.5 py-0.5 rounded-lg">👤 Responsable</span>
+        </div>
+
+        <!-- Botones grandes de selección rápida: Venta vs Compra -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="seleccionarTipoRapido('venta')" id="btnTipoRapido-venta" class="py-3 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-600 text-white text-xs font-extrabold shadow-sm transition">
+            📤 Venta (Salió del local)
+          </button>
+          <button type="button" onclick="seleccionarTipoRapido('compra')" id="btnTipoRapido-compra" class="solo-admin py-3 px-3 rounded-xl border-2 border-amber-500/40 bg-amber-50 dark:bg-slate-800 text-amber-800 dark:text-amber-300 text-xs font-extrabold transition">
+            📥 Compra (Entró mercadería)
+          </button>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">¿Qué vas a anotar?</label>
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Tipo</label>
             <select id="movTipo" onchange="ajustarFormularioMovimiento()" class="w-full p-3 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl font-bold text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600">
-              <option value="venta">🟢 Venta (Salida)</option>
-              <option value="compra" class="solo-admin">📦 Compra (Entrada)</option>
+              <option value="venta">📤 Venta (Salida)</option>
+              <option value="compra" class="solo-admin">📥 Compra (Entrada)</option>
               <option value="merma" class="solo-admin">⚪ Merma / Pérdida</option>
             </select>
           </div>
@@ -378,7 +412,7 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Libras / Unidades</label>
+            <label id="labelCantidadMov" class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Libras / Unidades Vendidas</label>
             <input type="number" step="0.01" id="movCantidad" oninput="autocalcularTotal()" placeholder="Ej: 15.5" class="w-full p-3 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl font-bold text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
           </div>
           <div id="grupoTotalQ">
@@ -387,13 +421,12 @@
           </div>
         </div>
 
-        <!-- Sugerencia automática al comprar o ganancia al vender -->
         <div id="infoCalculoMov" class="hidden p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-900 dark:text-emerald-200 space-y-1"></div>
 
         <div id="grupoPagoCliente" class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Pago</label>
-            <select id="movEstadoPago" class="w-full p-3 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl font-bold text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600">
+            <select id="movEstadoPago" onchange="actualizarPlaceholderCliente()" class="w-full p-3 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl font-bold text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600">
               <option value="pagado">✅ Pagado</option>
               <option value="fiado">⏳ Fiado</option>
             </select>
@@ -406,16 +439,16 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Nota (Opcional)</label>
-          <input type="text" id="movNota" placeholder="Ej: Cierre de semana..." class="w-full p-3 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
+          <input type="text" id="movNota" placeholder="Ej: Pedido del día..." class="w-full p-3 bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-600" />
         </div>
 
         <button onclick="guardarMovimiento()" id="btnGuardarMov" class="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-extrabold rounded-xl shadow-md transition">
-          Guardar Movimiento
+          Guardar Venta
         </button>
       </section>
 
       <!-- =================================================================== -->
-      <!-- PESTAÑA 3: MANTENEDOR DE PRODUCTOS, PRECIOS Y STOCK                 -->
+      <!-- PESTAÑA 3: INVENTARIO (LO QUE TENGO TODAVÍA) Y PRECIOS              -->
       <!-- =================================================================== -->
       <section id="vista-stock" class="hidden space-y-5">
         <div class="solo-admin bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
@@ -469,8 +502,8 @@
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Tus Productos y Precios</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Toca ✏️ para editar precio de venta o stock</p>
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Lo que tengo todavía y Precios</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Toca ✏️ para poner precio de venta o ajustar stock</p>
             </div>
             <button onclick="cargarDatos()" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">Actualizar</button>
           </div>
@@ -541,7 +574,7 @@
 
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-emerald-200/80 dark:border-slate-800 space-y-3">
           <h2 class="text-base font-extrabold text-slate-900 dark:text-white">📥 Descargar Excel y Respaldo</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Exporta tus ventas, compras y utilidades en Excel (CSV) o respaldo JSON.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Exporta tus ventas, compras, inventario y usuario responsable en Excel (CSV) o JSON.</p>
           <div class="grid grid-cols-2 gap-3">
             <button onclick="exportarCSV()" class="py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm">
               📊 Excel (CSV)
@@ -558,7 +591,7 @@
 
   <script>
     // =========================================================================
-    // CONEXIÓN POSTGRESQL (SUPABASE) — POLLERÍA ZURI v2.3
+    // CONEXIÓN POSTGRESQL (SUPABASE) — POLLERÍA ZURI v2.6
     // =========================================================================
     const SUPABASE_URL = 'https://hvatnhfayqxvscybgbgb.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_gwt43thYLY9oyzQZg8HAlw_88Ux5Ic_';
@@ -569,7 +602,6 @@
     let productosCache = [];
     let movimientosCache = [];
     let pinActualAdmin = '1234';
-    let periodoDash = 'semana'; // Por defecto Semana (flujo de trabajo de Lesly)
     let sesionActual = JSON.parse(localStorage.getItem('zuri_sesion') || 'null');
 
     const hoyISO = new Date().toISOString().split('T')[0];
@@ -587,11 +619,8 @@
     function establecerTema(tema) {
       const html = document.documentElement;
       const esOscuro = tema === 'oscuro';
-      if (esOscuro) {
-        html.classList.add('dark');
-      } else {
-        html.classList.remove('dark');
-      }
+      if (esOscuro) html.classList.add('dark');
+      else html.classList.remove('dark');
       localStorage.setItem('zuri_tema', tema);
 
       const etiqueta = esOscuro ? '🌿 Claro' : '🌙 Oscuro';
@@ -636,7 +665,17 @@
     }
 
     function ingresarVendedor() {
-      const nombre = document.getElementById('loginNombre').value.trim() || 'Mostrador';
+      const nombre = document.getElementById('loginNombre').value.trim();
+      const errEl = document.getElementById('loginError');
+
+      if (nombre.length < 2) {
+        errEl.textContent = 'Escribe tu nombre arriba antes de entrar como Vendedor.';
+        errEl.classList.remove('hidden');
+        document.getElementById('loginNombre').focus();
+        return;
+      }
+
+      errEl.classList.add('hidden');
       sesionActual = { rol: 'vendedor', nombre };
       localStorage.setItem('zuri_sesion', JSON.stringify(sesionActual));
       aplicarSesion();
@@ -658,6 +697,7 @@
       const esAdmin = sesionActual.rol === 'admin';
       document.getElementById('saludoUsuario').textContent = `Hola, ${sesionActual.nombre}`;
       document.getElementById('badgeRol').textContent = esAdmin ? 'Admin' : 'Vendedor';
+      document.getElementById('badgeResponsableForm').textContent = `👤 Registra: ${sesionActual.nombre}`;
 
       document.querySelectorAll('.solo-admin').forEach(el => {
         if (esAdmin) el.classList.remove('hidden');
@@ -679,7 +719,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 2. NAVEGACIÓN
+    // 2. NAVEGACIÓN Y ACCESOS RÁPIDOS
     // -------------------------------------------------------------------------
     function cambiarTab(tab) {
       const tabs = ['dashboard', 'movimientos', 'stock', 'historial', 'admin'];
@@ -700,6 +740,38 @@
         btnActivo.classList.remove('border-transparent', 'text-slate-500', 'dark:text-slate-400');
         btnActivo.classList.add('border-emerald-600', 'text-emerald-700', 'dark:text-emerald-400');
       }
+    }
+
+    function irARegistrar(tipo) {
+      const fechaDash = document.getElementById('dashFecha').value || hoyISO;
+      document.getElementById('movFecha').value = fechaDash;
+      cambiarTab('movimientos');
+      seleccionarTipoRapido(tipo);
+    }
+
+    function seleccionarTipoRapido(tipo) {
+      document.getElementById('movTipo').value = tipo;
+      const btnV = document.getElementById('btnTipoRapido-venta');
+      const btnC = document.getElementById('btnTipoRapido-compra');
+      const btnGuardar = document.getElementById('btnGuardarMov');
+      const labelCant = document.getElementById('labelCantidadMov');
+
+      if (tipo === 'venta') {
+        btnV.className = 'py-3 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-600 text-white text-xs font-extrabold shadow-sm transition';
+        if (btnC) btnC.className = 'solo-admin py-3 px-3 rounded-xl border-2 border-amber-500/40 bg-amber-50 dark:bg-slate-800 text-amber-800 dark:text-amber-300 text-xs font-extrabold transition';
+        btnGuardar.textContent = 'Guardar Venta';
+        labelCant.textContent = 'Libras / Unidades Vendidas';
+      } else if (tipo === 'compra') {
+        if (btnC) btnC.className = 'solo-admin py-3 px-3 rounded-xl border-2 border-amber-600 bg-amber-600 text-white text-xs font-extrabold shadow-sm transition';
+        btnV.className = 'py-3 px-3 rounded-xl border-2 border-emerald-500/40 bg-emerald-50 dark:bg-slate-800 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold transition';
+        btnGuardar.textContent = 'Guardar Compra (Sumar Inventario)';
+        labelCant.textContent = 'Libras / Unidades Compradas';
+      } else {
+        btnGuardar.textContent = 'Guardar Merma';
+        labelCant.textContent = 'Libras / Unidades Perdidas';
+      }
+
+      ajustarFormularioMovimiento();
     }
 
     // -------------------------------------------------------------------------
@@ -735,7 +807,9 @@
         .order('created_at', { ascending: false })
         .limit(500);
 
-      if (!errMov) {
+      if (errMov) {
+        console.error('Error cargando movimientos:', errMov);
+      } else {
         movimientosCache = movimientos || [];
         renderizarHistorial();
         if (sesionActual && sesionActual.rol === 'admin') {
@@ -745,7 +819,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 4. CONTADOR DISCRETO DE STOCK BAJO (SIN INVADIR LA PANTALLA)
+    // 4. CONTADOR DISCRETO DE STOCK BAJO
     // -------------------------------------------------------------------------
     function evaluarAlertasStock() {
       const criticos = productosCache.filter(p => Number(p.stock) <= Number(p.stock_minimo || 5));
@@ -761,29 +835,9 @@
     }
 
     // -------------------------------------------------------------------------
-    // 5. DASHBOARD SEMANAL / DIARIO / MENSUAL & RANKING DE VENTAS
+    // 5. DASHBOARD SIMULTÁNEO: DÍA ELEGIDO + SEMANA COMPLETA + STOCK VIVO
     // -------------------------------------------------------------------------
-    function cambiarPeriodoDash(nuevoPeriodo) {
-      periodoDash = nuevoPeriodo;
-      ['semana', 'dia', 'mes'].forEach(p => {
-        const btn = document.getElementById(`btnPeriodo-${p}`);
-        if (p === nuevoPeriodo) {
-          btn.className = 'py-2 rounded-lg text-xs font-extrabold bg-white dark:bg-emerald-600 text-emerald-700 dark:text-white shadow-sm transition';
-        } else {
-          btn.className = 'py-2 rounded-lg text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition';
-        }
-      });
-      actualizarDashboard();
-    }
-
-    function obtenerRangoFechas(fechaBaseISO, tipoPeriodo) {
-      if (tipoPeriodo === 'dia') {
-        return { inicio: fechaBaseISO, fin: fechaBaseISO, etiqueta: `Día: ${fechaBaseISO}` };
-      }
-      if (tipoPeriodo === 'mes') {
-        const prefijoMes = fechaBaseISO.slice(0, 7);
-        return { inicio: `${prefijoMes}-01`, fin: `${prefijoMes}-31`, etiqueta: `Mes: ${prefijoMes}` };
-      }
+    function obtenerSemanaLunesDomingo(fechaBaseISO) {
       const [y, m, d] = fechaBaseISO.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
       const diaSem = dt.getDay();
@@ -791,76 +845,96 @@
       const lunes = new Date(y, m - 1, d + diffLunes);
       const domingo = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 6);
       const fmt = (obj) => `${obj.getFullYear()}-${String(obj.getMonth() + 1).padStart(2, '0')}-${String(obj.getDate()).padStart(2, '0')}`;
-      const ini = fmt(lunes);
-      const fin = fmt(domingo);
-      return { inicio: ini, fin: fin, etiqueta: `Semana del ${ini} al ${fin}` };
+      return { inicio: fmt(lunes), fin: fmt(domingo) };
     }
 
     function actualizarDashboard() {
       const fechaSel = document.getElementById('dashFecha').value || hoyISO;
-      const rango = obtenerRangoFechas(fechaSel, periodoDash);
+      const semana = obtenerSemanaLunesDomingo(fechaSel);
 
-      document.getElementById('subtituloPeriodo').textContent = rango.etiqueta;
+      document.getElementById('subtituloSemanaDash').textContent = `Semana: ${semana.inicio} al ${semana.fin}`;
+      document.getElementById('tituloBloqueDia').textContent = `📅 En este Día (${fechaSel})`;
 
-      const sufijoTitulo = periodoDash === 'semana' ? 'de la Semana' : (periodoDash === 'dia' ? 'del Día' : 'del Mes');
-      document.getElementById('tituloKpiUtilidad').textContent = `💰 Ganancia Neta ${sufijoTitulo}`;
-      document.getElementById('tituloKpiVentas').textContent = `Ventas ${sufijoTitulo}`;
-      document.getElementById('tituloKpiCompras').textContent = `Compras ${sufijoTitulo}`;
+      // --- 1. CÁLCULOS DEL DÍA EXACTO ---
+      const movsDia = movimientosCache.filter(m => m.fecha === fechaSel);
+      const ventasDia = movsDia.filter(m => m.tipo === 'venta');
+      const comprasDia = movsDia.filter(m => m.tipo === 'compra');
 
-      const delPeriodo = movimientosCache.filter(m => m.fecha >= rango.inicio && m.fecha <= rango.fin);
+      const diaVentasQ = ventasDia.reduce((acc, m) => acc + Number(m.total_q || 0), 0);
+      const diaVentasLbs = ventasDia.reduce((acc, m) => acc + Number(m.cantidad || 0), 0);
+      const diaComprasQ = comprasDia.reduce((acc, m) => acc + Number(m.total_q || 0), 0);
+      const diaComprasLbs = comprasDia.reduce((acc, m) => acc + Number(m.cantidad || 0), 0);
 
-      const ventasPer = delPeriodo.filter(m => m.tipo === 'venta');
-      const comprasPer = delPeriodo.filter(m => m.tipo === 'compra');
+      let costoDia = 0;
+      ventasDia.forEach(v => {
+        const cU = Number(v.costo_unitario) > 0 ? Number(v.costo_unitario) : (v.productos ? Number(v.productos.costo_compra || 0) : 0);
+        costoDia += cU * Number(v.cantidad || 0);
+      });
+      const gananciaDia = diaVentasQ - costoDia;
+
+      document.getElementById('diaVentasQ').textContent = `Q ${diaVentasQ.toFixed(2)}`;
+      document.getElementById('diaVentasLbs').textContent = `${diaVentasLbs.toFixed(1)} libras vendidas`;
+      document.getElementById('diaComprasQ').textContent = `Q ${diaComprasQ.toFixed(2)}`;
+      document.getElementById('diaComprasLbs').textContent = `${diaComprasLbs.toFixed(1)} libras compradas`;
+      document.getElementById('badgeGananciaDia').textContent = `Ganancia día: Q ${gananciaDia.toFixed(2)}`;
+
+      // --- 2. CÁLCULOS DE LA SEMANA COMPLETA SUMADA ---
+      const movsSem = movimientosCache.filter(m => m.fecha >= semana.inicio && m.fecha <= semana.fin);
+      const ventasSem = movsSem.filter(m => m.tipo === 'venta');
+      const comprasSem = movsSem.filter(m => m.tipo === 'compra');
       const todosFiados = movimientosCache.filter(m => m.tipo === 'venta' && m.estado_pago === 'fiado');
 
-      const sumVentas = ventasPer.reduce((acc, m) => acc + Number(m.total_q || 0), 0);
-      const lbsVentas = ventasPer.reduce((acc, m) => acc + Number(m.cantidad || 0), 0);
-      const sumCompras = comprasPer.reduce((acc, m) => acc + Number(m.total_q || 0), 0);
-      const lbsCompras = comprasPer.reduce((acc, m) => acc + Number(m.cantidad || 0), 0);
+      const semVentasQ = ventasSem.reduce((acc, m) => acc + Number(m.total_q || 0), 0);
+      const semVentasLbs = ventasSem.reduce((acc, m) => acc + Number(m.cantidad || 0), 0);
+      const semComprasQ = comprasSem.reduce((acc, m) => acc + Number(m.total_q || 0), 0);
+      const semComprasLbs = comprasSem.reduce((acc, m) => acc + Number(m.cantidad || 0), 0);
       const sumFiados = todosFiados.reduce((acc, m) => acc + Number(m.total_q || 0), 0);
-      const netoCaja = sumVentas - sumCompras;
 
-      let costoVendidoPer = 0;
-      ventasPer.forEach(v => {
-        const costoUnit = Number(v.costo_unitario) > 0
-          ? Number(v.costo_unitario)
-          : (v.productos ? Number(v.productos.costo_compra || 0) : 0);
-        costoVendidoPer += costoUnit * Number(v.cantidad || 0);
+      let costoSem = 0;
+      ventasSem.forEach(v => {
+        const cU = Number(v.costo_unitario) > 0 ? Number(v.costo_unitario) : (v.productos ? Number(v.productos.costo_compra || 0) : 0);
+        costoSem += cU * Number(v.cantidad || 0);
       });
-      const utilidadPer = sumVentas - costoVendidoPer;
+      const gananciaSem = semVentasQ - costoSem;
 
-      document.getElementById('kpiUtilidad').textContent = `Q ${utilidadPer.toFixed(2)}`;
-      document.getElementById('kpiUtilidadDetalle').textContent = sumVentas > 0
-        ? `Ventas: Q ${sumVentas.toFixed(2)} · Costo mercadería: Q ${costoVendidoPer.toFixed(2)}`
-        : 'Anota tus ventas de la semana para ver tu ganancia';
+      document.getElementById('semGananciaQ').textContent = `Q ${gananciaSem.toFixed(2)}`;
+      document.getElementById('semFiadosQ').textContent = `Q ${sumFiados.toFixed(2)}`;
+      document.getElementById('semVentasQ').textContent = `Q ${semVentasQ.toFixed(2)}`;
+      document.getElementById('semVentasLbs').textContent = `${semVentasLbs.toFixed(1)} lb vendidas`;
+      document.getElementById('semComprasQ').textContent = `Q ${semComprasQ.toFixed(2)}`;
+      document.getElementById('semComprasLbs').textContent = `${semComprasLbs.toFixed(1)} lb compradas`;
 
-      document.getElementById('kpiVentas').textContent = `Q ${sumVentas.toFixed(2)}`;
-      document.getElementById('kpiVentasCount').textContent = `${lbsVentas.toFixed(1)} libras vendidas`;
+      // --- 3. LO QUE TENGO TODAVÍA (STOCK VIVO POR PRODUCTO) ---
+      const contStockVivo = document.getElementById('resumenStockVivo');
+      if (productosCache.length === 0) {
+        contStockVivo.innerHTML = '<p class="text-xs text-slate-400 col-span-2 text-center py-2">Sin productos cargados.</p>';
+      } else {
+        const ordenadosStock = [...productosCache].sort((a, b) => Number(b.stock) - Number(a.stock));
+        contStockVivo.innerHTML = ordenadosStock.map(p => {
+          const st = Number(p.stock || 0);
+          const min = Number(p.stock_minimo || 5);
+          const bajo = st <= min;
+          return `
+            <div class="p-2.5 rounded-xl border ${bajo ? 'border-amber-300/80 dark:border-amber-800/60 bg-amber-50/50 dark:bg-amber-950/20' : 'border-emerald-100 dark:border-slate-800 bg-emerald-50/40 dark:bg-slate-800/50'} flex items-center justify-between gap-1.5">
+              <span class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">${p.nombre}</span>
+              <span class="text-xs font-extrabold whitespace-nowrap ${bajo ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'}">${st.toFixed(1)} lb</span>
+            </div>
+          `;
+        }).join('');
+      }
 
-      document.getElementById('kpiCompras').textContent = `Q ${sumCompras.toFixed(2)}`;
-      document.getElementById('kpiComprasCount').textContent = `${lbsCompras.toFixed(1)} libras compradas`;
-
-      const kpiNeto = document.getElementById('kpiNeto');
-      kpiNeto.textContent = `Q ${netoCaja.toFixed(2)}`;
-      kpiNeto.className = `text-xl font-extrabold mt-1 ${netoCaja >= 0 ? 'text-slate-900 dark:text-white' : 'text-red-600 dark:text-red-400'}`;
-
-      document.getElementById('kpiFiados').textContent = `Q ${sumFiados.toFixed(2)}`;
-      document.getElementById('kpiFiadosCount').textContent = `${todosFiados.length} cuentas`;
-
-      // Ranking de productos más vendidos
+      // --- 4. RANKING DE PRODUCTOS MÁS VENDIDOS EN LA SEMANA ---
       const criterio = document.getElementById('criterioRanking').value;
       const mapaProd = {};
 
-      ventasPer.forEach(v => {
+      ventasSem.forEach(v => {
         const nombreP = v.productos ? v.productos.nombre : 'Producto';
         if (!mapaProd[nombreP]) {
           mapaProd[nombreP] = { nombre: nombreP, cantidad: 0, ventasQ: 0, utilidadQ: 0 };
         }
         const cant = Number(v.cantidad || 0);
         const totQ = Number(v.total_q || 0);
-        const cUnit = Number(v.costo_unitario) > 0
-          ? Number(v.costo_unitario)
-          : (v.productos ? Number(v.productos.costo_compra || 0) : 0);
+        const cUnit = Number(v.costo_unitario) > 0 ? Number(v.costo_unitario) : (v.productos ? Number(v.productos.costo_compra || 0) : 0);
 
         mapaProd[nombreP].cantidad += cant;
         mapaProd[nombreP].ventasQ += totQ;
@@ -875,7 +949,7 @@
 
       const contenedorRanking = document.getElementById('rankingMasVendidos');
       if (listaRanking.length === 0) {
-        contenedorRanking.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Aún no hay ventas en este período.</p>';
+        contenedorRanking.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Aún no hay ventas anotadas en esta semana.</p>';
       } else {
         const maxValor = Math.max(...listaRanking.map(item =>
           criterio === 'ventas' ? item.ventasQ : (criterio === 'utilidad' ? Math.max(0, item.utilidadQ) : item.cantidad)
@@ -909,58 +983,20 @@
         }).join('');
       }
 
-      // Informe agrupado de Ventas por fecha
-      const todasVentas = movimientosCache.filter(m => m.tipo === 'venta');
-      const ventasPorDia = {};
-      todasVentas.forEach(v => {
-        if (!ventasPorDia[v.fecha]) ventasPorDia[v.fecha] = { total: 0, libras: 0, utilidad: 0 };
-        const cant = Number(v.cantidad || 0);
-        const totQ = Number(v.total_q || 0);
-        const cUnit = Number(v.costo_unitario) > 0
-          ? Number(v.costo_unitario)
-          : (v.productos ? Number(v.productos.costo_compra || 0) : 0);
-
-        ventasPorDia[v.fecha].total += totQ;
-        ventasPorDia[v.fecha].libras += cant;
-        ventasPorDia[v.fecha].utilidad += (totQ - (cUnit * cant));
-      });
-
-      const fechasVentasOrd = Object.keys(ventasPorDia).sort((a, b) => b.localeCompare(a)).slice(0, 12);
-      const tablaVentasEl = document.getElementById('tablaVentasPorDia');
-
-      if (fechasVentasOrd.length === 0) {
-        tablaVentasEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Aún no hay ventas registradas.</p>';
-      } else {
-        tablaVentasEl.innerHTML = fechasVentasOrd.map(f => {
-          const info = ventasPorDia[f];
-          const dentroRango = f >= rango.inicio && f <= rango.fin;
-          return `
-            <div onclick="document.getElementById('dashFecha').value='${f}'; actualizarDashboard();" class="py-2.5 px-2.5 rounded-xl flex items-center justify-between cursor-pointer hover:bg-emerald-50 dark:hover:bg-slate-800 transition ${dentroRango ? 'bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800' : ''}">
-              <div>
-                <p class="text-xs font-extrabold text-slate-800 dark:text-slate-200">${f}</p>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">${info.libras.toFixed(1)} lb · <span class="text-emerald-700 dark:text-emerald-400 font-bold">Gana: Q ${info.utilidad.toFixed(2)}</span></p>
-              </div>
-              <span class="text-sm font-extrabold text-emerald-700 dark:text-emerald-400">Q ${info.total.toFixed(2)}</span>
-            </div>
-          `;
-        }).join('');
-      }
-
-      document.getElementById('tituloDetalleVentasPeriodo').textContent = `Detalle de Ventas (${rango.etiqueta})`;
+      // --- 5. DETALLE DE VENTAS Y COMPRAS DE LA SEMANA ---
       const detVentasEl = document.getElementById('detalleVentasPeriodo');
-      if (ventasPer.length === 0) {
-        detVentasEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">Sin ventas en este período.</p>';
+      if (ventasSem.length === 0) {
+        detVentasEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">Sin ventas en esta semana.</p>';
       } else {
-        detVentasEl.innerHTML = ventasPer.map(v => {
-          const cUnit = Number(v.costo_unitario) > 0
-            ? Number(v.costo_unitario)
-            : (v.productos ? Number(v.productos.costo_compra || 0) : 0);
+        detVentasEl.innerHTML = ventasSem.map(v => {
+          const cUnit = Number(v.costo_unitario) > 0 ? Number(v.costo_unitario) : (v.productos ? Number(v.productos.costo_compra || 0) : 0);
           const gan = Number(v.total_q) - (cUnit * Number(v.cantidad));
+          const resp = v.usuario_registro ? ` · 👤 ${v.usuario_registro}` : '';
           return `
             <div class="p-2.5 rounded-xl bg-emerald-50/40 dark:bg-slate-800/60 border border-emerald-100 dark:border-slate-800 flex items-center justify-between text-xs">
               <div>
                 <p class="font-bold text-slate-800 dark:text-slate-200">${v.productos ? v.productos.nombre : 'Producto'} (${Number(v.cantidad).toFixed(1)} lb)</p>
-                <p class="text-slate-500 dark:text-slate-400">${v.fecha} · Gana: <span class="text-emerald-700 dark:text-emerald-400 font-bold">Q ${gan.toFixed(2)}</span> ${v.cliente_proveedor ? '· ' + v.cliente_proveedor : ''}</p>
+                <p class="text-slate-500 dark:text-slate-400">${v.fecha} · Gana: <span class="text-emerald-700 dark:text-emerald-400 font-bold">Q ${gan.toFixed(2)}</span>${resp} ${v.cliente_proveedor ? '· Cli: ' + v.cliente_proveedor : ''}</p>
               </div>
               <span class="font-extrabold text-emerald-700 dark:text-emerald-400">Q ${Number(v.total_q).toFixed(2)}</span>
             </div>
@@ -968,48 +1004,18 @@
         }).join('');
       }
 
-      // Informe agrupado de Compras por fecha
-      const todasCompras = movimientosCache.filter(m => m.tipo === 'compra');
-      const comprasPorDia = {};
-      todasCompras.forEach(c => {
-        if (!comprasPorDia[c.fecha]) comprasPorDia[c.fecha] = { total: 0, libras: 0 };
-        comprasPorDia[c.fecha].total += Number(c.total_q || 0);
-        comprasPorDia[c.fecha].libras += Number(c.cantidad || 0);
-      });
-
-      const fechasComprasOrd = Object.keys(comprasPorDia).sort((a, b) => b.localeCompare(a)).slice(0, 12);
-      const contenedorTablaCompras = document.getElementById('tablaComprasPorDia');
-
-      if (fechasComprasOrd.length === 0) {
-        contenedorTablaCompras.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Aún no hay compras registradas.</p>';
-      } else {
-        contenedorTablaCompras.innerHTML = fechasComprasOrd.map(f => {
-          const info = comprasPorDia[f];
-          const dentroRango = f >= rango.inicio && f <= rango.fin;
-          return `
-            <div onclick="document.getElementById('dashFecha').value='${f}'; actualizarDashboard();" class="py-2.5 px-2.5 rounded-xl flex items-center justify-between cursor-pointer hover:bg-amber-50/70 dark:hover:bg-slate-800 transition ${dentroRango ? 'bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60' : ''}">
-              <div>
-                <p class="text-xs font-extrabold text-slate-800 dark:text-slate-200">${f}</p>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">${info.libras.toFixed(1)} lb compradas</p>
-              </div>
-              <span class="text-sm font-extrabold text-amber-700 dark:text-amber-400">Q ${info.total.toFixed(2)}</span>
-            </div>
-          `;
-        }).join('');
-      }
-
-      document.getElementById('tituloDetalleComprasPeriodo').textContent = `Detalle de Compras (${rango.etiqueta})`;
       const detCompras = document.getElementById('detalleComprasDia');
-      if (comprasPer.length === 0) {
-        detCompras.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">Sin compras en este período.</p>';
+      if (comprasSem.length === 0) {
+        detCompras.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">Sin compras en esta semana.</p>';
       } else {
-        detCompras.innerHTML = comprasPer.map(c => {
+        detCompras.innerHTML = comprasSem.map(c => {
           const cUnit = Number(c.cantidad) > 0 ? (Number(c.total_q) / Number(c.cantidad)) : 0;
+          const resp = c.usuario_registro ? ` · 👤 ${c.usuario_registro}` : '';
           return `
-            <div class="p-2.5 rounded-xl bg-emerald-50/40 dark:bg-slate-800/60 border border-emerald-100 dark:border-slate-800 flex items-center justify-between text-xs">
+            <div class="p-2.5 rounded-xl bg-amber-50/40 dark:bg-slate-800/60 border border-amber-100 dark:border-slate-800 flex items-center justify-between text-xs">
               <div>
                 <p class="font-bold text-slate-800 dark:text-slate-200">${c.productos ? c.productos.nombre : 'Producto'} (${Number(c.cantidad).toFixed(1)} lb)</p>
-                <p class="text-slate-500 dark:text-slate-400">${c.fecha} · Costo: Q ${cUnit.toFixed(2)}/lb</p>
+                <p class="text-slate-500 dark:text-slate-400">${c.fecha} · Costo: Q ${cUnit.toFixed(2)}/lb${resp}</p>
               </div>
               <span class="font-extrabold text-amber-700 dark:text-amber-400">Q ${Number(c.total_q).toFixed(2)}</span>
             </div>
@@ -1034,7 +1040,7 @@
       }
 
       select.innerHTML = productosCache.map(p =>
-        `<option value="${p.id}" data-precio="${p.precio_venta || 0}" data-costo="${p.costo_compra || 0}">${p.nombre} — Venta: Q${Number(p.precio_venta || 0).toFixed(2)} (Hay: ${Number(p.stock).toFixed(1)} lb)</option>`
+        `<option value="${p.id}" data-precio="${p.precio_venta || 0}" data-costo="${p.costo_compra || 0}" data-stock="${p.stock || 0}">${p.nombre} — Venta: Q${Number(p.precio_venta || 0).toFixed(2)} (Hay: ${Number(p.stock).toFixed(1)} lb)</option>`
       ).join('');
 
       const esAdmin = sesionActual && sesionActual.rol === 'admin';
@@ -1228,13 +1234,12 @@
     }
 
     // -------------------------------------------------------------------------
-    // 7. REGISTRO DE MOVIMIENTOS Y SUGERENCIA DE PRECIO AL COMPRAR
+    // 7. REGISTRO DE MOVIMIENTOS CON VALIDACIONES Y USUARIO RESPONSABLE
     // -------------------------------------------------------------------------
     function ajustarFormularioMovimiento() {
       const tipo = document.getElementById('movTipo').value;
       const grupoTotal = document.getElementById('grupoTotalQ');
       const grupoPago = document.getElementById('grupoPagoCliente');
-      const labelCP = document.getElementById('labelClienteProv');
 
       if (tipo === 'merma') {
         grupoTotal.classList.add('hidden');
@@ -1242,9 +1247,27 @@
       } else {
         grupoTotal.classList.remove('hidden');
         grupoPago.classList.remove('hidden');
-        labelCP.textContent = tipo === 'compra' ? 'Proveedor (Opcional)' : 'Cliente (Opcional)';
+        actualizarPlaceholderCliente();
       }
       autocalcularTotal();
+    }
+
+    function actualizarPlaceholderCliente() {
+      const tipo = document.getElementById('movTipo').value;
+      const estadoPago = document.getElementById('movEstadoPago').value;
+      const labelCP = document.getElementById('labelClienteProv');
+      const inputCP = document.getElementById('movClienteProv');
+
+      if (tipo === 'compra') {
+        labelCP.textContent = 'Proveedor (Opcional)';
+        inputCP.placeholder = 'Ej: Avícola Central';
+      } else if (estadoPago === 'fiado') {
+        labelCP.textContent = 'Cliente (OBLIGATORIO) *';
+        inputCP.placeholder = 'Escribe quién fía...';
+      } else {
+        labelCP.textContent = 'Cliente (Opcional)';
+        inputCP.placeholder = 'Ej: Doña Marta';
+      }
     }
 
     function autocalcularTotal() {
@@ -1265,12 +1288,24 @@
       const sel = document.getElementById('movProducto');
       const opt = sel.options[sel.selectedIndex];
       const costo = opt ? parseFloat(opt.getAttribute('data-costo')) || 0 : 0;
+      const stockDisp = opt ? parseFloat(opt.getAttribute('data-stock')) || 0 : 0;
       const cant = parseFloat(document.getElementById('movCantidad').value) || 0;
       const total = parseFloat(document.getElementById('movTotal').value) || 0;
       const box = document.getElementById('infoCalculoMov');
       const esAdmin = sesionActual && sesionActual.rol === 'admin';
 
-      if (!esAdmin || cant <= 0 || total <= 0 || tipo === 'merma') {
+      if (cant <= 0) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      if ((tipo === 'venta' || tipo === 'merma') && cant > stockDisp) {
+        box.classList.remove('hidden');
+        box.innerHTML = `<p class="text-red-600 dark:text-red-400">⚠️ Stock insuficiente: solo quedan <strong>${stockDisp.toFixed(1)} lb</strong> disponibles.</p>`;
+        return;
+      }
+
+      if (!esAdmin || total <= 0 || tipo === 'merma') {
         box.classList.add('hidden');
         return;
       }
@@ -1287,7 +1322,11 @@
       } else if (tipo === 'venta') {
         const costoTotalVenta = costo * cant;
         const gananciaNeta = total - costoTotalVenta;
-        box.innerHTML = `<p>💰 Ganancia en esta venta: <strong>Q ${gananciaNeta.toFixed(2)}</strong></p>`;
+        if (gananciaNeta < 0) {
+          box.innerHTML = `<p class="text-red-600 dark:text-red-400">⚠️ Atención: Estás vendiendo bajo el costo (pérdida de <strong>Q ${Math.abs(gananciaNeta).toFixed(2)}</strong>).</p>`;
+        } else {
+          box.innerHTML = `<p>💰 Ganancia en esta venta: <strong>Q ${gananciaNeta.toFixed(2)}</strong></p>`;
+        }
       }
     }
 
@@ -1299,36 +1338,56 @@
       const total_q = tipo === 'merma' ? 0 : (parseFloat(document.getElementById('movTotal').value) || 0);
       const estado_pago = tipo === 'venta' ? document.getElementById('movEstadoPago').value : 'pagado';
       const cliente_proveedor = document.getElementById('movClienteProv').value.trim();
-      const notaBase = document.getElementById('movNota').value.trim();
-      const nota = sesionActual ? `${notaBase} [${sesionActual.nombre}]`.trim() : notaBase;
+      const nota = document.getElementById('movNota').value.trim();
+      const usuario_registro = sesionActual ? sesionActual.nombre : 'Sistema';
 
       if (!producto_id || isNaN(cantidad) || cantidad <= 0) {
-        return alert('Elige un producto y escribe las libras o unidades.');
+        return alert('Elige un producto y escribe una cantidad mayor a 0.');
+      }
+
+      if (tipo === 'venta' && total_q <= 0) {
+        return alert('Ingresa el Total en Quetzales (Q) de esta venta.');
+      }
+
+      if (tipo === 'venta' && estado_pago === 'fiado' && cliente_proveedor.length < 3) {
+        document.getElementById('movClienteProv').focus();
+        return alert('Para anotar una venta como FIADO debes escribir el nombre del cliente.');
       }
 
       const prodActual = productosCache.find(p => String(p.id) === String(producto_id));
+      const stockAnterior = prodActual ? (Number(prodActual.stock) || 0) : 0;
+
+      if ((tipo === 'venta' || tipo === 'merma') && cantidad > stockAnterior) {
+        return alert(`No hay suficiente inventario de "${prodActual.nombre}".\nStock actual: ${stockAnterior.toFixed(1)} lb.\nAjusta el inventario primero si ingresó mercadería.`);
+      }
+
       let costo_unitario = prodActual ? Number(prodActual.costo_compra || 0) : 0;
+
+      if (tipo === 'venta' && costo_unitario > 0 && total_q < (costo_unitario * cantidad)) {
+        const confirmarPerdida = confirm(`⚠️ Estás vendiendo por debajo del costo de compra (Costo: Q ${(costo_unitario * cantidad).toFixed(2)} vs Venta: Q ${total_q.toFixed(2)}).\n¿Seguro que quieres registrar esta venta?`);
+        if (!confirmarPerdida) return;
+      }
 
       if (tipo === 'compra' && total_q > 0) {
         costo_unitario = Number((total_q / cantidad).toFixed(2));
       }
 
       const btn = document.getElementById('btnGuardarMov');
+      const textoPrevio = btn.textContent;
       btn.disabled = true;
       btn.textContent = 'Guardando...';
 
       const { error: errInsert } = await db
         .from('movimientos')
-        .insert([{ tipo, fecha, producto_id, cantidad, total_q, costo_unitario, estado_pago, cliente_proveedor, nota }]);
+        .insert([{ tipo, fecha, producto_id, cantidad, total_q, costo_unitario, estado_pago, cliente_proveedor, nota, usuario_registro }]);
 
       if (errInsert) {
         btn.disabled = false;
-        btn.textContent = 'Guardar Movimiento';
-        return alert('Error: ' + errInsert.message);
+        btn.textContent = textoPrevio;
+        return alert('Error al guardar en base de datos: ' + errInsert.message);
       }
 
       if (prodActual) {
-        const stockAnterior = Number(prodActual.stock) || 0;
         const nuevoStock = tipo === 'compra'
           ? stockAnterior + cantidad
           : Math.max(0, stockAnterior - cantidad);
@@ -1347,12 +1406,13 @@
       document.getElementById('movNota').value = '';
       document.getElementById('movEstadoPago').value = 'pagado';
       document.getElementById('infoCalculoMov').classList.add('hidden');
+      actualizarPlaceholderCliente();
 
       btn.disabled = false;
-      btn.textContent = 'Guardar Movimiento';
+      btn.textContent = textoPrevio;
 
       await cargarDatos();
-      alert('Listo, guardado correctamente.');
+      alert(`Listo, registrado por ${usuario_registro}.`);
     }
 
     // -------------------------------------------------------------------------
@@ -1392,10 +1452,11 @@
                 <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded ${badgeTipo}">${m.tipo}</span>
                 ${esFiado ? '<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-rose-600 text-white">Fiado</span>' : ''}
                 <span class="text-xs text-slate-400 font-semibold">${m.fecha}</span>
+                ${m.usuario_registro ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">👤 ${m.usuario_registro}</span>` : ''}
               </div>
               <p class="font-extrabold text-slate-800 dark:text-white text-sm">${nombreProd} <span class="font-semibold text-slate-600 dark:text-slate-400">(${Number(m.cantidad).toFixed(1)} lb)</span></p>
               ${esAdmin && m.tipo === 'venta' ? `<p class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">Ganancia: Q ${gananciaMov.toFixed(2)}</p>` : ''}
-              ${m.cliente_proveedor ? `<p class="text-xs font-bold text-slate-600 dark:text-slate-300">👤 ${m.cliente_proveedor}</p>` : ''}
+              ${m.cliente_proveedor ? `<p class="text-xs font-bold text-slate-600 dark:text-slate-300">Cliente/Prov: ${m.cliente_proveedor}</p>` : ''}
               ${m.nota ? `<p class="text-xs text-slate-500 dark:text-slate-400">${m.nota}</p>` : ''}
             </div>
 
@@ -1427,14 +1488,15 @@
     // 9. EXPORTACIÓN EXCEL (CSV) Y RESPALDO JSON
     // -------------------------------------------------------------------------
     function exportarCSV() {
-      let csv = 'Fecha,Tipo,Producto,Libras_Unidades,Costo_Unitario_Q,Total_Q,Ganancia_Neta_Q,Pago,Cliente_Proveedor,Nota\n';
+      let csv = 'Fecha,Tipo,Usuario_Registro,Producto,Libras_Unidades,Costo_Unitario_Q,Total_Q,Ganancia_Neta_Q,Pago,Cliente_Proveedor,Nota\n';
       movimientosCache.forEach(m => {
         const prod = m.productos ? m.productos.nombre.replace(/,/g, ' ') : '';
+        const usr = (m.usuario_registro || '').replace(/,/g, ' ');
         const cp = (m.cliente_proveedor || '').replace(/,/g, ' ');
         const nota = (m.nota || '').replace(/,/g, ' ');
         const cUnit = Number(m.costo_unitario) > 0 ? Number(m.costo_unitario) : (m.productos ? Number(m.productos.costo_compra || 0) : 0);
         const util = m.tipo === 'venta' ? (Number(m.total_q) - (cUnit * Number(m.cantidad))).toFixed(2) : '0.00';
-        csv += `${m.fecha},${m.tipo},${prod},${m.cantidad},${cUnit.toFixed(2)},${m.total_q},${util},${m.estado_pago || 'pagado'},${cp},${nota}\n`;
+        csv += `${m.fecha},${m.tipo},${usr},${prod},${m.cantidad},${cUnit.toFixed(2)},${m.total_q},${util},${m.estado_pago || 'pagado'},${cp},${nota}\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
