@@ -330,7 +330,6 @@
       border: 1px solid rgba(245, 158, 11, 0.4);
     }
 
-    /* Boton circular del lapiz centrado en movil */
     .btn-icon-inv {
       width: 34px;
       height: 34px;
@@ -583,9 +582,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // Reemplaza estos valores con tu proyecto de Supabase si aun no estan configurados
-    const SUPABASE_URL = window.POL_SUPABASE_URL || "https://TU-PROYECTO.supabase.co";
-    const SUPABASE_ANON_KEY = window.POL_SUPABASE_ANON_KEY || "TU_SUPABASE_ANON_KEY";
+    // Pega aqui tu URL real y tu anon key de Supabase (Project Settings -> API)
+    const SUPABASE_URL = window.POL_SUPABASE_URL || "PEGA_AQUI_TU_URL_SUPABASE";
+    const SUPABASE_ANON_KEY = window.POL_SUPABASE_ANON_KEY || "PEGA_AQUI_TU_ANON_KEY";
 
     let categorias = [];
     let productos = [];
@@ -624,6 +623,15 @@
     }
 
     async function sbFetch(path, options = {}) {
+      if (
+        !SUPABASE_URL ||
+        !SUPABASE_ANON_KEY ||
+        SUPABASE_URL.includes("PEGA_AQUI") ||
+        SUPABASE_ANON_KEY.includes("PEGA_AQUI")
+      ) {
+        throw new Error("Falta configurar SUPABASE_URL y SUPABASE_ANON_KEY");
+      }
+
       const url = `${SUPABASE_URL}/rest/v1/${path}`;
       const res = await fetch(url, {
         ...options,
@@ -668,7 +676,7 @@
         console.error(err);
         document.getElementById("connDot").style.background = "var(--red)";
         document.getElementById("connText").textContent = "Revisar conexión Supabase";
-        showToast("No se pudo cargar desde Supabase");
+        showToast("Revisa SUPABASE_URL y SUPABASE_ANON_KEY en el código");
       }
     }
 
