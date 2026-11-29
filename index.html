@@ -582,9 +582,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // Pega aqui tu URL real y tu anon key de Supabase (Project Settings -> API)
+    // Coloca la Project URL de tu proyecto en Supabase (Project Settings -> Data API / API Keys)
     const SUPABASE_URL = window.POL_SUPABASE_URL || "PEGA_AQUI_TU_URL_SUPABASE";
-    const SUPABASE_ANON_KEY = window.POL_SUPABASE_ANON_KEY || "PEGA_AQUI_TU_ANON_KEY";
+    const SUPABASE_ANON_KEY = window.POL_SUPABASE_ANON_KEY || "sb_publishable_gwt43thYLY9oyzQZg8HAlw_88Ux5Ic_";
 
     let categorias = [];
     let productos = [];
@@ -632,16 +632,24 @@
         throw new Error("Falta configurar SUPABASE_URL y SUPABASE_ANON_KEY");
       }
 
-      const url = `${SUPABASE_URL}/rest/v1/${path}`;
+      const cleanUrl = SUPABASE_URL.trim().replace(/\/+$/, "");
+      const url = `${cleanUrl}/rest/v1/${path}`;
+
+      const headers = {
+        apikey: SUPABASE_ANON_KEY.trim(),
+        "Content-Type": "application/json",
+        Prefer: options.prefer || "return=representation",
+        ...(options.headers || {})
+      };
+
+      // Solo enviar Bearer si la key tiene formato JWT; las sb_publishable_ van por apikey
+      if (!headers.Authorization && SUPABASE_ANON_KEY.trim().startsWith("eyJ")) {
+        headers.Authorization = `Bearer ${SUPABASE_ANON_KEY.trim()}`;
+      }
+
       const res = await fetch(url, {
         ...options,
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          "Content-Type": "application/json",
-          Prefer: options.prefer || "return=representation",
-          ...(options.headers || {})
-        }
+        headers
       });
       if (!res.ok) {
         const txt = await res.text();
@@ -676,7 +684,7 @@
         console.error(err);
         document.getElementById("connDot").style.background = "var(--red)";
         document.getElementById("connText").textContent = "Revisar conexión Supabase";
-        showToast("Revisa SUPABASE_URL y SUPABASE_ANON_KEY en el código");
+        showToast(err.message || "Revisa SUPABASE_URL y SUPABASE_ANON_KEY");
       }
     }
 
