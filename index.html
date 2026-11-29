@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pollería Zuri v2.10 — Inventario y Movimientos</title>
+  <title>Pollería Zuri v2.11 — Inventario, Ventas y Respaldo</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -44,7 +44,7 @@
     }
 
     .header-top {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto 12px;
       display: flex;
       align-items: center;
@@ -75,7 +75,7 @@
     }
 
     .status-bar {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: var(--muted);
       display: flex;
       align-items: center;
@@ -83,15 +83,32 @@
     }
 
     .dot {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      background: var(--green);
+      background: var(--amber);
       display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .btn-conn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-conn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     nav {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       display: flex;
       gap: 6px;
@@ -136,7 +153,7 @@
     }
 
     main {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       padding: 16px;
     }
@@ -147,6 +164,25 @@
 
     .panel.active {
       display: block;
+    }
+
+    .alert-banner {
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+
+    .alert-banner.show {
+      display: flex;
     }
 
     .grid-kpis {
@@ -180,6 +216,15 @@
       flex-direction: column;
       gap: 10px;
       margin-bottom: 14px;
+    }
+
+    .toolbar-inline {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
     }
 
     input, select, textarea {
@@ -216,7 +261,7 @@
       border: none;
       border-radius: 10px;
       padding: 10px 16px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -234,6 +279,12 @@
       background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #273549;
+      color: var(--text);
+      border-color: var(--accent);
     }
 
     .inv-item {
@@ -309,13 +360,19 @@
       flex-shrink: 0;
     }
 
+    .inv-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .stock-pill {
       font-size: 0.86rem;
       font-weight: 800;
       padding: 6px 10px;
       border-radius: 10px;
       text-align: center;
-      min-width: 64px;
+      min-width: 68px;
     }
 
     .stock-ok {
@@ -351,6 +408,11 @@
       color: var(--accent);
     }
 
+    .btn-icon-del:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
     .mov-item {
       background: var(--card);
       border: 1px solid var(--border);
@@ -367,7 +429,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(0, 0, 0, 0.72);
       display: none;
       align-items: center;
       justify-content: center;
@@ -384,8 +446,10 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
     .modal-header {
@@ -418,6 +482,7 @@
       transform: translateY(10px);
       transition: all 0.2s ease;
       pointer-events: none;
+      max-width: 340px;
     }
 
     .toast.show {
@@ -431,11 +496,12 @@
     <div class="header-top">
       <div class="brand">
         <h1>🍗 Pollería Zuri</h1>
-        <span class="version-pill">v2.10</span>
+        <span class="version-pill">v2.11</span>
       </div>
       <div class="status-bar">
         <span class="dot" id="connDot"></span>
-        <span id="connText">Conectado a Supabase</span>
+        <span id="connText">Verificando conexión...</span>
+        <button type="button" class="btn-conn" onclick="abrirModalConexion()">⚙️ Supabase</button>
       </div>
     </div>
 
@@ -450,8 +516,23 @@
   </header>
 
   <main>
+    <div id="bannerConexion" class="alert-banner">
+      <div>
+        <strong>Falta conectar la Project URL de Supabase:</strong> haz clic en <em>Configurar URL</em>, pega tu enlace <code>https://xxxx.supabase.co</code> y guarda.
+      </div>
+      <button type="button" class="btn" onclick="abrirModalConexion()">Configurar URL</button>
+    </div>
+
     <!-- RESUMEN -->
     <section id="panel-resumen" class="panel active">
+      <div class="toolbar-inline">
+        <span style="font-size:0.86rem;color:var(--muted);">Estado general del inventario y movimientos</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" onclick="cargarTodo()">🔄 Recargar</button>
+          <button type="button" class="btn btn-secondary" onclick="exportarRespaldoJSON()">📥 Exportar Respaldo JSON</button>
+        </div>
+      </div>
+
       <div class="grid-kpis">
         <div class="card">
           <div class="kpi-label">Productos activos</div>
@@ -464,6 +545,10 @@
         <div class="card">
           <div class="kpi-label">Valor inventario (costo)</div>
           <div class="kpi-value price-costo" id="kpiValorCosto">Q 0.00</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Valor potencial (venta)</div>
+          <div class="kpi-value price-venta" id="kpiValorVenta">Q 0.00</div>
         </div>
         <div class="card">
           <div class="kpi-label">Movimientos registrados</div>
@@ -507,13 +592,20 @@
               <input type="number" step="0.01" min="0" id="movTotalQ" placeholder="0.00" required />
             </div>
             <div>
+              <label for="movEstadoPago">Estado de pago</label>
+              <select id="movEstadoPago">
+                <option value="pagado">Pagado</option>
+                <option value="pendiente">Pendiente / Fiado</option>
+              </select>
+            </div>
+            <div>
               <label for="movClienteProv">Cliente / Proveedor</label>
               <input type="text" id="movClienteProv" placeholder="Opcional" />
             </div>
-          </div>
-          <div style="margin-top:12px;">
-            <label for="movNota">Nota</label>
-            <input type="text" id="movNota" placeholder="Detalle del movimiento" />
+            <div>
+              <label for="movNota">Nota</label>
+              <input type="text" id="movNota" placeholder="Detalle del movimiento" />
+            </div>
           </div>
           <div style="margin-top:14px;">
             <button type="submit" class="btn">Guardar movimiento</button>
@@ -524,6 +616,10 @@
 
     <!-- INVENTARIO -->
     <section id="panel-inventario" class="panel">
+      <div class="toolbar-inline">
+        <span style="font-size:0.86rem;color:var(--muted);">Catálogo con costo, venta y referencia Sug. 40%</span>
+        <button type="button" class="btn" onclick="abrirModalNuevoProducto()">➕ Nuevo producto</button>
+      </div>
       <div class="controls-row">
         <input type="search" id="buscarProducto" placeholder="Buscar producto..." oninput="renderInventario()" />
         <select id="filtroCategoria" onchange="renderInventario()">
@@ -535,15 +631,22 @@
 
     <!-- HISTORIAL -->
     <section id="panel-historial" class="panel">
+      <div class="controls-row">
+        <select id="filtroTipoHistorial" onchange="renderHistorial()">
+          <option value="">Todos los movimientos (Compras y Ventas)</option>
+          <option value="venta">Solo Ventas</option>
+          <option value="compra">Solo Compras</option>
+        </select>
+      </div>
       <div id="listaHistorial"></div>
     </section>
   </main>
 
-  <!-- MODAL EDICION DE PRODUCTO -->
+  <!-- MODAL EDICION / CREACION DE PRODUCTO -->
   <div class="modal-backdrop" id="modalEditar">
     <div class="modal">
       <div class="modal-header">
-        <h3 style="font-size:1.05rem;">Editar producto</h3>
+        <h3 id="modalProductoTitulo" style="font-size:1.05rem;">Editar producto</h3>
         <button class="btn-icon-inv" type="button" onclick="cerrarModal()" aria-label="Cerrar">✕</button>
       </div>
       <form id="formEditarProducto" onsubmit="guardarEdicionProducto(event)">
@@ -551,6 +654,10 @@
         <div style="margin-bottom:10px;">
           <label for="editNombre">Nombre</label>
           <input type="text" id="editNombre" required />
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="editCategoria">Categoría</label>
+          <select id="editCategoria" required></select>
         </div>
         <div class="form-grid">
           <div>
@@ -573,7 +680,34 @@
         <div id="editSugerido40Texto" class="price-sug40" style="font-size:0.84rem;margin-top:10px;"></div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" onclick="cerrarModal()">Cancelar</button>
-          <button type="submit" class="btn">Guardar cambios</button>
+          <button type="submit" class="btn">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIGURACION SUPABASE -->
+  <div class="modal-backdrop" id="modalConexion">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-size:1.05rem;">⚙️ Conexión a Supabase</h3>
+        <button class="btn-icon-inv" type="button" onclick="cerrarModalConexion()" aria-label="Cerrar">✕</button>
+      </div>
+      <form onsubmit="guardarConfigSupabase(event)">
+        <div style="margin-bottom:10px;">
+          <label for="cfgUrl">Project URL (Supabase → Settings → API)</label>
+          <input type="url" id="cfgUrl" placeholder="https://tu-proyecto.supabase.co" required />
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="cfgKey">Publishable / Anon Key</label>
+          <input type="text" id="cfgKey" required />
+        </div>
+        <p style="font-size:0.8rem;color:var(--muted);">
+          Se guarda localmente en tu navegador para que funcione en PC y celular sin volver a editar el HTML.
+        </p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="cerrarModalConexion()">Cancelar</button>
+          <button type="submit" class="btn">Guardar y conectar</button>
         </div>
       </form>
     </div>
@@ -582,20 +716,57 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // Coloca la Project URL de tu proyecto en Supabase (Project Settings -> Data API / API Keys)
-    const SUPABASE_URL = window.POL_SUPABASE_URL || "PEGA_AQUI_TU_URL_SUPABASE";
-    const SUPABASE_ANON_KEY = window.POL_SUPABASE_ANON_KEY || "sb_publishable_gwt43thYLY9oyzQZg8HAlw_88Ux5Ic_";
+    // Si quieres dejar la URL fija en el repo, reemplaza "" por tu "https://xxxx.supabase.co"
+    const DEFAULT_SUPABASE_URL = "";
+    const DEFAULT_SUPABASE_KEY = "sb_publishable_gwt43thYLY9oyzQZg8HAlw_88Ux5Ic_";
+
+    const LS_URL_KEY = "polleria_zuri_supabase_url";
+    const LS_ANON_KEY = "polleria_zuri_supabase_key";
 
     let categorias = [];
     let productos = [];
     let movimientos = [];
+
+    function getSupabaseCreds() {
+      const savedUrl = (localStorage.getItem(LS_URL_KEY) || "").trim();
+      const savedKey = (localStorage.getItem(LS_ANON_KEY) || "").trim();
+      const url = (savedUrl || window.POL_SUPABASE_URL || DEFAULT_SUPABASE_URL || "").trim().replace(/\/+$/, "");
+      const key = (savedKey || window.POL_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY || "").trim();
+      return { url, key };
+    }
+
+    function abrirModalConexion() {
+      const { url, key } = getSupabaseCreds();
+      document.getElementById("cfgUrl").value = url;
+      document.getElementById("cfgKey").value = key;
+      document.getElementById("modalConexion").classList.add("open");
+    }
+
+    function cerrarModalConexion() {
+      document.getElementById("modalConexion").classList.remove("open");
+    }
+
+    async function guardarConfigSupabase(e) {
+      e.preventDefault();
+      const url = document.getElementById("cfgUrl").value.trim().replace(/\/+$/, "");
+      const key = document.getElementById("cfgKey").value.trim();
+      if (!url.startsWith("http")) {
+        showToast("La URL debe empezar con https://");
+        return;
+      }
+      localStorage.setItem(LS_URL_KEY, url);
+      localStorage.setItem(LS_ANON_KEY, key);
+      cerrarModalConexion();
+      showToast("Credenciales guardadas, conectando...");
+      await cargarTodo();
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
     }
 
     function switchTab(tabName) {
@@ -623,31 +794,27 @@
     }
 
     async function sbFetch(path, options = {}) {
-      if (
-        !SUPABASE_URL ||
-        !SUPABASE_ANON_KEY ||
-        SUPABASE_URL.includes("PEGA_AQUI") ||
-        SUPABASE_ANON_KEY.includes("PEGA_AQUI")
-      ) {
-        throw new Error("Falta configurar SUPABASE_URL y SUPABASE_ANON_KEY");
+      const { url: baseUrl, key: apiKey } = getSupabaseCreds();
+      if (!baseUrl || !apiKey || baseUrl.includes("PEGA_AQUI")) {
+        const err = new Error("Falta configurar la Project URL de Supabase");
+        err.code = "NO_CONFIG";
+        throw err;
       }
 
-      const cleanUrl = SUPABASE_URL.trim().replace(/\/+$/, "");
-      const url = `${cleanUrl}/rest/v1/${path}`;
-
+      const fullUrl = `${baseUrl}/rest/v1/${path}`;
       const headers = {
-        apikey: SUPABASE_ANON_KEY.trim(),
+        apikey: apiKey,
         "Content-Type": "application/json",
         Prefer: options.prefer || "return=representation",
         ...(options.headers || {})
       };
 
-      // Solo enviar Bearer si la key tiene formato JWT; las sb_publishable_ van por apikey
-      if (!headers.Authorization && SUPABASE_ANON_KEY.trim().startsWith("eyJ")) {
-        headers.Authorization = `Bearer ${SUPABASE_ANON_KEY.trim()}`;
+      // Las claves nuevas sb_publishable_ van en apikey; las JWT (eyJ...) tambien llevan Bearer
+      if (!headers.Authorization && apiKey.startsWith("eyJ")) {
+        headers.Authorization = `Bearer ${apiKey}`;
       }
 
-      const res = await fetch(url, {
+      const res = await fetch(fullUrl, {
         ...options,
         headers
       });
@@ -660,6 +827,7 @@
     }
 
     async function cargarTodo() {
+      const banner = document.getElementById("bannerConexion");
       try {
         document.getElementById("movFecha").value = new Date().toISOString().slice(0, 10);
 
@@ -673,6 +841,7 @@
         productos = prods || [];
         movimientos = movs || [];
 
+        banner.classList.remove("show");
         document.getElementById("connDot").style.background = "var(--green)";
         document.getElementById("connText").textContent = "Conectado a Supabase";
 
@@ -684,7 +853,12 @@
         console.error(err);
         document.getElementById("connDot").style.background = "var(--red)";
         document.getElementById("connText").textContent = "Revisar conexión Supabase";
-        showToast(err.message || "Revisa SUPABASE_URL y SUPABASE_ANON_KEY");
+        if (err.code === "NO_CONFIG") {
+          banner.classList.add("show");
+          abrirModalConexion();
+        } else {
+          showToast(`Error Supabase: ${err.message}`);
+        }
       }
     }
 
@@ -699,6 +873,15 @@
         filtroCat.appendChild(opt);
       });
       filtroCat.value = catActual;
+
+      const editCat = document.getElementById("editCategoria");
+      editCat.innerHTML = "";
+      categorias.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = c.nombre;
+        editCat.appendChild(opt);
+      });
 
       const selProd = document.getElementById("movProducto");
       selProd.innerHTML = "";
@@ -733,10 +916,15 @@
         (acc, p) => acc + Number(p.stock || 0) * Number(p.costo_compra || 0),
         0
       );
+      const totalVenta = productos.reduce(
+        (acc, p) => acc + Number(p.stock || 0) * Number(p.precio_venta || 0),
+        0
+      );
 
       document.getElementById("kpiProductos").textContent = totalProd;
       document.getElementById("kpiLibras").textContent = `${totalLb.toFixed(2)} lb`;
       document.getElementById("kpiValorCosto").textContent = `Q ${totalCosto.toFixed(2)}`;
+      document.getElementById("kpiValorVenta").textContent = `Q ${totalVenta.toFixed(2)}`;
       document.getElementById("kpiMovimientos").textContent = movimientos.length;
 
       const alertCount = productos.filter(
@@ -754,9 +942,10 @@
         .map((c) => {
           const items = productos.filter((p) => Number(p.categoria_id) === Number(c.id));
           const lb = items.reduce((s, x) => s + Number(x.stock || 0), 0);
-          return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);">
+          const valCosto = items.reduce((s, x) => s + Number(x.stock || 0) * Number(x.costo_compra || 0), 0);
+          return `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap;">
             <span><strong>${c.nombre}</strong> (${items.length} prod.)</span>
-            <span>${lb.toFixed(2)} lb</span>
+            <span>${lb.toFixed(2)} lb · Q ${valCosto.toFixed(2)}</span>
           </div>`;
         })
         .join("");
@@ -810,13 +999,22 @@
                 <div class="stock-pill ${bajoStock ? "stock-low" : "stock-ok"}">
                   ${stock.toFixed(1)}<br/>lb
                 </div>
-                <button
-                  type="button"
-                  class="btn-icon-inv"
-                  title="Editar producto"
-                  aria-label="Editar ${p.nombre}"
-                  onclick="abrirModalEditar(${p.id})"
-                >✏️</button>
+                <div class="inv-btn-group">
+                  <button
+                    type="button"
+                    class="btn-icon-inv"
+                    title="Editar producto"
+                    aria-label="Editar ${p.nombre}"
+                    onclick="abrirModalEditar(${p.id})"
+                  >✏️</button>
+                  <button
+                    type="button"
+                    class="btn-icon-inv btn-icon-del"
+                    title="Eliminar producto"
+                    aria-label="Eliminar ${p.nombre}"
+                    onclick="eliminarProducto(${p.id})"
+                  >✕</button>
+                </div>
               </div>
             </div>
           `;
@@ -825,13 +1023,16 @@
     }
 
     function renderHistorial() {
+      const filtroTipo = document.getElementById("filtroTipoHistorial").value;
       const cont = document.getElementById("listaHistorial");
-      if (!movimientos.length) {
+      const lista = movimientos.filter((m) => !filtroTipo || m.tipo === filtroTipo);
+
+      if (!lista.length) {
         cont.innerHTML = '<div class="card" style="color:var(--muted);">No hay movimientos registrados.</div>';
         return;
       }
 
-      cont.innerHTML = movimientos
+      cont.innerHTML = lista
         .map((m) => {
           const prod = productos.find((p) => Number(p.id) === Number(m.producto_id));
           const nombreProd = prod ? formatoProductoConCategoria(prod) : `Producto #${m.producto_id}`;
@@ -841,7 +1042,7 @@
               <div>
                 <strong>${esVenta ? "🔴 Venta" : "🟢 Compra"}</strong> — ${nombreProd}
                 <div style="font-size:0.8rem;color:var(--muted);">
-                  ${m.fecha || ""} ${m.cliente_proveedor ? `· ${m.cliente_proveedor}` : ""} ${m.nota ? `· ${m.nota}` : ""}
+                  ${m.fecha || ""} ${m.estado_pago ? `· ${m.estado_pago}` : ""} ${m.cliente_proveedor ? `· ${m.cliente_proveedor}` : ""} ${m.nota ? `· ${m.nota}` : ""}
                 </div>
               </div>
               <div style="text-align:right;">
@@ -856,12 +1057,29 @@
         .join("");
     }
 
+    function abrirModalNuevoProducto() {
+      document.getElementById("modalProductoTitulo").textContent = "➕ Nuevo producto";
+      document.getElementById("editId").value = "";
+      document.getElementById("editNombre").value = "";
+      if (categorias.length) {
+        document.getElementById("editCategoria").value = categorias[0].id;
+      }
+      document.getElementById("editCosto").value = "0.00";
+      document.getElementById("editVenta").value = "0.00";
+      document.getElementById("editStock").value = "0.00";
+      document.getElementById("editStockMin").value = "5.00";
+      actualizarSugeridoModal();
+      document.getElementById("modalEditar").classList.add("open");
+    }
+
     function abrirModalEditar(id) {
       const prod = productos.find((p) => Number(p.id) === Number(id));
       if (!prod) return;
 
+      document.getElementById("modalProductoTitulo").textContent = "Editar producto";
       document.getElementById("editId").value = prod.id;
       document.getElementById("editNombre").value = prod.nombre;
+      document.getElementById("editCategoria").value = prod.categoria_id || (categorias[0] ? categorias[0].id : 1);
       document.getElementById("editCosto").value = Number(prod.costo_compra || 0).toFixed(2);
       document.getElementById("editVenta").value = Number(prod.precio_venta || 0).toFixed(2);
       document.getElementById("editStock").value = Number(prod.stock || 0).toFixed(2);
@@ -876,7 +1094,7 @@
       const sug40 = calcularSugerido40(costo);
       const el = document.getElementById("editSugerido40Texto");
       el.textContent = sug40
-        ? `Referencia Sug. 40%: Q ${sug40} (no modifica el precio de venta automáticamente)`
+        ? `Referencia Sug. 40%: Q ${sug40} (guía referencial, no sobrescribe el precio de venta)`
         : "";
     }
 
@@ -886,9 +1104,14 @@
 
     async function guardarEdicionProducto(e) {
       e.preventDefault();
-      const id = Number(document.getElementById("editId").value);
+      const idRaw = document.getElementById("editId").value;
+      const catId = Number(document.getElementById("editCategoria").value);
+      const catObj = categorias.find((c) => Number(c.id) === catId);
+
       const payload = {
         nombre: document.getElementById("editNombre").value.trim(),
+        categoria_id: catId,
+        categoria: catObj ? catObj.nombre : "General",
         costo_compra: Number(document.getElementById("editCosto").value || 0),
         precio_venta: Number(document.getElementById("editVenta").value || 0),
         stock: Number(document.getElementById("editStock").value || 0),
@@ -896,16 +1119,41 @@
       };
 
       try {
-        await sbFetch(`productos?id=eq.${id}`, {
-          method: "PATCH",
-          body: JSON.stringify(payload)
-        });
+        if (idRaw) {
+          await sbFetch(`productos?id=eq.${Number(idRaw)}`, {
+            method: "PATCH",
+            body: JSON.stringify(payload)
+          });
+          showToast("Producto actualizado");
+        } else {
+          await sbFetch("productos", {
+            method: "POST",
+            body: JSON.stringify(payload)
+          });
+          showToast("Producto creado");
+        }
         cerrarModal();
-        showToast("Producto actualizado");
         await cargarTodo();
       } catch (err) {
         console.error(err);
-        showToast("Error al actualizar producto");
+        showToast(`Error al guardar producto: ${err.message}`);
+      }
+    }
+
+    async function eliminarProducto(id) {
+      const prod = productos.find((p) => Number(p.id) === Number(id));
+      if (!prod) return;
+      if (!confirm(`¿Eliminar "${formatoProductoConCategoria(prod)}" del inventario?`)) return;
+
+      try {
+        await sbFetch(`productos?id=eq.${Number(id)}`, {
+          method: "DELETE"
+        });
+        showToast("Producto eliminado");
+        await cargarTodo();
+      } catch (err) {
+        console.error(err);
+        showToast("No se pudo eliminar (puede tener movimientos asociados)");
       }
     }
 
@@ -916,6 +1164,7 @@
       const producto_id = Number(document.getElementById("movProducto").value);
       const cantidad = Number(document.getElementById("movCantidad").value || 0);
       const total_q = Number(document.getElementById("movTotalQ").value || 0);
+      const estado_pago = document.getElementById("movEstadoPago").value;
       const cliente_proveedor = document.getElementById("movClienteProv").value.trim() || null;
       const nota = document.getElementById("movNota").value.trim() || null;
 
@@ -939,6 +1188,7 @@
             producto_id,
             cantidad,
             total_q,
+            estado_pago,
             cliente_proveedor,
             nota
           })
@@ -955,8 +1205,29 @@
         await cargarTodo();
       } catch (err) {
         console.error(err);
-        showToast("Error al guardar movimiento");
+        showToast(`Error al guardar movimiento: ${err.message}`);
       }
+    }
+
+    function exportarRespaldoJSON() {
+      const respaldo = {
+        proyecto: "Pollería Zuri",
+        version: "v2.11",
+        fecha_respaldo: new Date().toISOString(),
+        categorias,
+        productos,
+        movimientos
+      };
+      const blob = new Blob([JSON.stringify(respaldo, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `polleria-zuri-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Respaldo JSON descargado");
     }
 
     cargarTodo();
