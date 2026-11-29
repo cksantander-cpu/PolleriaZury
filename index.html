@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pollería Zuri v3.0 — Gestión de Inventario y Ventas</title>
+  <title>Pollería Zuri v3.1 — Gestión de Inventario y Ventas</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <style>
     :root {
       --bg: #0b1120;
-      --header-bg: #0f172a;
-      --card: #111827;
+      --header-bg: rgba(15, 23, 42, 0.94);
+      --card: rgba(17, 24, 39, 0.92);
+      --card-solid: #111827;
       --card-2: #1e293b;
       --border: #283548;
       --text: #f1f5f9;
@@ -21,12 +22,14 @@
       --amber: #f59e0b;
       --red: #f87171;
       --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      --watermark-opacity: 0.08;
     }
 
     html[data-theme="light"] {
       --bg: #f1f5f9;
-      --header-bg: #ffffff;
-      --card: #ffffff;
+      --header-bg: rgba(255, 255, 255, 0.95);
+      --card: rgba(255, 255, 255, 0.93);
+      --card-solid: #ffffff;
       --card-2: #e2e8f0;
       --border: #cbd5e1;
       --text: #0f172a;
@@ -38,6 +41,7 @@
       --amber: #d97706;
       --red: #dc2626;
       --shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      --watermark-opacity: 0.09;
     }
 
     * {
@@ -53,10 +57,42 @@
       line-height: 1.45;
       min-height: 100vh;
       transition: background 0.2s ease, color 0.2s ease;
+      position: relative;
+    }
+
+    /* Marca de agua de fondo una vez iniciada la sesión */
+    .bg-watermark {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .bg-watermark.visible {
+      display: flex;
+    }
+
+    .bg-watermark img {
+      width: min(440px, 72vw);
+      max-height: 72vh;
+      object-fit: contain;
+      opacity: var(--watermark-opacity);
+      filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.2));
+      user-select: none;
+    }
+
+    header, main {
+      position: relative;
+      z-index: 2;
     }
 
     header {
       background: var(--header-bg);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       position: sticky;
@@ -232,6 +268,7 @@
 
     .card {
       background: var(--card);
+      backdrop-filter: blur(4px);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
@@ -268,7 +305,7 @@
 
     input, select, textarea {
       width: 100%;
-      background: var(--card);
+      background: var(--card-solid);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -310,9 +347,14 @@
       gap: 6px;
     }
 
-    .btn:hover {
+    .btn:hover:not(:disabled) {
       background: var(--accent);
       color: #ffffff;
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     .btn-secondary {
@@ -321,7 +363,7 @@
       border: 1px solid var(--border);
     }
 
-    .btn-secondary:hover {
+    .btn-secondary:hover:not(:disabled) {
       background: var(--card-2);
       color: var(--accent);
       border-color: var(--accent);
@@ -329,6 +371,7 @@
 
     .inv-item {
       background: var(--card);
+      backdrop-filter: blur(4px);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
@@ -456,6 +499,7 @@
 
     .mov-item {
       background: var(--card);
+      backdrop-filter: blur(4px);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px 14px;
@@ -484,7 +528,7 @@
     }
 
     .modal {
-      background: var(--card);
+      background: var(--card-solid);
       border: 1px solid var(--border);
       border-radius: 16px;
       width: 100%;
@@ -526,7 +570,7 @@
     }
 
     .login-box {
-      background: var(--card);
+      background: var(--card-solid);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 24px;
@@ -534,11 +578,18 @@
       max-width: 400px;
       text-align: center;
       box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .login-theme-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
     }
 
     .login-logo {
-      width: 78px;
-      height: 78px;
+      width: 84px;
+      height: 84px;
       border-radius: 18px;
       object-fit: cover;
       border: 2px solid var(--accent);
@@ -548,8 +599,8 @@
     }
 
     .login-logo-fallback {
-      width: 78px;
-      height: 78px;
+      width: 84px;
+      height: 84px;
       border-radius: 18px;
       border: 2px solid var(--accent);
       margin: 0 auto 12px;
@@ -560,11 +611,19 @@
       background: var(--card-2);
     }
 
+    .login-error {
+      color: var(--red);
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
     .toast {
       position: fixed;
       bottom: 18px;
       right: 18px;
-      background: var(--card);
+      background: var(--card-solid);
       color: var(--text);
       border: 1px solid var(--accent);
       border-radius: 12px;
@@ -587,9 +646,18 @@
   </style>
 </head>
 <body>
-  <!-- PANTALLA DE ACCESO (LOGIN) -->
+  <!-- MARCA DE AGUA DE FONDO POST-LOGIN -->
+  <div id="bgWatermark" class="bg-watermark" aria-hidden="true">
+    <img src="logo.png" alt="" onerror="this.parentElement.style.display='none';" />
+  </div>
+
+  <!-- PANTALLA DE ACCESO (LOGIN OBLIGATORIO CONTRA POSTGRESQL) -->
   <div id="loginOverlay" class="login-overlay">
     <div class="login-box">
+      <button type="button" class="btn-header login-theme-btn" id="btnThemeLogin" onclick="toggleTheme()" title="Cambiar tema">
+        ☀️ Claro
+      </button>
+
       <img
         src="logo.png"
         alt="Logo Pollería Zuri"
@@ -599,22 +667,35 @@
       <div id="loginLogoFallback" class="login-logo-fallback">🍗</div>
       <h2 style="font-size:1.3rem;margin-bottom:4px;">Pollería Zuri</h2>
       <p style="font-size:0.85rem;color:var(--muted);margin-bottom:18px;">
-        Control de Inventario y Ventas · v3.0
+        Acceso autorizado · Control de Inventario y Ventas
       </p>
 
-      <form onsubmit="iniciarSesionAdmin(event)" style="text-align:left;margin-bottom:14px;">
-        <label for="loginPin">Clave de Administrador</label>
-        <input type="password" id="loginPin" placeholder="Ingresa clave de administración" autocomplete="current-password" />
-        <button type="submit" class="btn" style="width:100%;margin-top:10px;">
-          🔐 Entrar como Administrador
+      <form onsubmit="iniciarSesionDB(event)" style="text-align:left;">
+        <div style="margin-bottom:10px;">
+          <label for="loginUsuario">Usuario</label>
+          <input
+            type="text"
+            id="loginUsuario"
+            placeholder="Ingresa tu usuario"
+            autocomplete="username"
+            required
+          />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label for="loginClave">Contraseña</label>
+          <input
+            type="password"
+            id="loginClave"
+            placeholder="Ingresa tu contraseña"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <button type="submit" id="btnLoginSubmit" class="btn" style="width:100%;">
+          🔐 Iniciar sesión
         </button>
+        <div id="loginErrorMsg" class="login-error"></div>
       </form>
-
-      <div style="border-top:1px solid var(--border);padding-top:14px;">
-        <button type="button" class="btn btn-secondary" style="width:100%;" onclick="entrarModoOperacion()">
-          👤 Entrar a Caja / Consulta (Lesly)
-        </button>
-      </div>
     </div>
   </div>
 
@@ -629,7 +710,7 @@
         />
         <span id="headerLogoFallback" class="brand-logo-fallback" style="display:none;">🍗</span>
         <h1>Pollería Zuri</h1>
-        <span class="version-pill">v3.0</span>
+        <span class="version-pill">v3.1</span>
       </div>
 
       <div class="header-controls">
@@ -637,11 +718,11 @@
           <span class="dot" id="connDot"></span>
           <span id="connText">Conectando...</span>
         </span>
-        <span class="status-pill" id="roleBadge">👤 Caja</span>
+        <span class="status-pill" id="roleBadge">👤 Sesión</span>
         <button type="button" class="btn-header" id="btnTheme" onclick="toggleTheme()" title="Cambiar tema claro/oscuro">
           ☀️ Claro
         </button>
-        <button type="button" class="btn-header" onclick="cerrarSesion()" title="Cambiar usuario o salir">
+        <button type="button" class="btn-header" onclick="cerrarSesion()" title="Cerrar sesión">
           🚪 Salir
         </button>
       </div>
@@ -664,7 +745,7 @@
         <span style="font-size:0.86rem;color:var(--muted);">Resumen general de existencias y movimientos</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary" onclick="cargarTodo()">🔄 Actualizar</button>
-          <button type="button" class="btn btn-secondary" onclick="exportarRespaldoJSON()">📥 Respaldo JSON</button>
+          <button type="button" class="btn btn-secondary" id="btnRespaldoJson" onclick="exportarRespaldoJSON()">📥 Respaldo JSON</button>
         </div>
       </div>
 
@@ -777,7 +858,7 @@
     </section>
   </main>
 
-  <!-- MODAL EDICION / CREACION DE PRODUCTO -->
+  <!-- MODAL EDICION / CREACION DE PRODUCTO (SOLO ADMIN) -->
   <div class="modal-backdrop" id="modalEditar">
     <div class="modal">
       <div class="modal-header">
@@ -828,25 +909,35 @@
     const PROJECT_DB_URL = "https://hvatnhfayqxvscybgbgb.supabase.co";
     const PROJECT_DB_KEY = "sb_publishable_gwt43thYLY9oyzQZg8HAlw_88Ux5Ic_";
 
-    // Clave de administración (puedes cambiarla aquí cuando quieras)
-    const ADMIN_PASS = "zuri2026";
-    const LS_ROLE_KEY = "polleria_zuri_role_v3";
-    const LS_THEME_KEY = "polleria_zuri_theme_v3";
+    const LS_SESSION_KEY = "polleria_zuri_session_v31";
+    const LS_THEME_KEY = "polleria_zuri_theme_v31";
 
     let categorias = [];
     let productos = [];
     let movimientos = [];
-    let currentRole = localStorage.getItem(LS_ROLE_KEY) || "";
+    let currentSession = null;
+
+    try {
+      const saved = sessionStorage.getItem(LS_SESSION_KEY) || localStorage.getItem(LS_SESSION_KEY);
+      if (saved) currentSession = JSON.parse(saved);
+    } catch (_) {
+      currentSession = null;
+    }
+
+    function esAdmin() {
+      return currentSession && currentSession.rol === "admin";
+    }
 
     // --- TEMA CLARO / OSCURO ---
     function aplicarTema(theme) {
       const t = theme === "light" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", t);
       localStorage.setItem(LS_THEME_KEY, t);
-      const btn = document.getElementById("btnTheme");
-      if (btn) {
-        btn.textContent = t === "dark" ? "☀️ Claro" : "🌙 Oscuro";
-      }
+      const label = t === "dark" ? "☀️ Claro" : "🌙 Oscuro";
+      const btnHeader = document.getElementById("btnTheme");
+      const btnLogin = document.getElementById("btnThemeLogin");
+      if (btnHeader) btnHeader.textContent = label;
+      if (btnLogin) btnLogin.textContent = label;
     }
 
     function toggleTheme() {
@@ -854,52 +945,128 @@
       aplicarTema(actual === "dark" ? "light" : "dark");
     }
 
-    // --- LOGIN / ROLES ---
-    function actualizarVistaRol() {
+    // --- CONEXION NORMALIZADA (SIN DUPLICAR /rest/v1) ---
+    async function dbFetch(endpoint, options = {}) {
+      const cleanBase = PROJECT_DB_URL.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
+      const cleanPath = String(endpoint || "").replace(/^\/+/, "").replace(/^rest\/v1\//i, "");
+      const fullUrl = `${cleanBase}/rest/v1/${cleanPath}`;
+
+      const headers = {
+        apikey: PROJECT_DB_KEY,
+        "Content-Type": "application/json",
+        Prefer: options.prefer || "return=representation",
+        ...(options.headers || {})
+      };
+
+      if (!headers.Authorization && PROJECT_DB_KEY.startsWith("eyJ")) {
+        headers.Authorization = `Bearer ${PROJECT_DB_KEY}`;
+      }
+
+      const res = await fetch(fullUrl, {
+        ...options,
+        headers
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(txt || `HTTP ${res.status}`);
+      }
+      if (res.status === 204) return null;
+      return res.json();
+    }
+
+    // --- LOGIN / SESION CONTRA POSTGRESQL ---
+    function actualizarVistaSesion() {
       const overlay = document.getElementById("loginOverlay");
+      const watermark = document.getElementById("bgWatermark");
       const badge = document.getElementById("roleBadge");
       const btnNuevo = document.getElementById("btnNuevoProducto");
+      const btnRespaldo = document.getElementById("btnRespaldoJson");
 
-      if (!currentRole) {
+      if (!currentSession || !currentSession.rol) {
         overlay.classList.remove("hidden");
+        watermark.classList.remove("visible");
         return;
       }
 
       overlay.classList.add("hidden");
-      const esAdmin = currentRole === "admin";
-      badge.textContent = esAdmin ? "🔐 Admin" : "👤 Caja / Lesly";
+      watermark.classList.add("visible");
+
+      const adminActive = esAdmin();
+      const visibleName = currentSession.nombre_visible || currentSession.usuario || "Usuario";
+      badge.textContent = adminActive ? `🔐 ${visibleName}` : `👤 ${visibleName}`;
+
       if (btnNuevo) {
-        btnNuevo.style.display = esAdmin ? "inline-flex" : "none";
+        btnNuevo.style.display = adminActive ? "inline-flex" : "none";
       }
+      if (btnRespaldo) {
+        btnRespaldo.style.display = adminActive ? "inline-flex" : "none";
+      }
+
       renderInventario();
       renderHistorial();
     }
 
-    function iniciarSesionAdmin(e) {
+    async function iniciarSesionDB(e) {
       e.preventDefault();
-      const pin = document.getElementById("loginPin").value.trim();
-      if (pin !== ADMIN_PASS) {
-        showToast("Clave de administrador incorrecta");
+      const usuarioInput = document.getElementById("loginUsuario").value.trim();
+      const claveInput = document.getElementById("loginClave").value;
+      const errBox = document.getElementById("loginErrorMsg");
+      const btn = document.getElementById("btnLoginSubmit");
+
+      errBox.textContent = "";
+      if (!usuarioInput || !claveInput) {
+        errBox.textContent = "Completa usuario y contraseña.";
         return;
       }
-      currentRole = "admin";
-      localStorage.setItem(LS_ROLE_KEY, currentRole);
-      document.getElementById("loginPin").value = "";
-      actualizarVistaRol();
-      showToast("Sesión de Administrador activa");
-    }
 
-    function entrarModoOperacion() {
-      currentRole = "operador";
-      localStorage.setItem(LS_ROLE_KEY, currentRole);
-      actualizarVistaRol();
-      showToast("Bienvenida a Pollería Zuri");
+      btn.disabled = true;
+      btn.textContent = "Verificando...";
+
+      try {
+        const rows = await dbFetch("rpc/verificar_login", {
+          method: "POST",
+          body: JSON.stringify({
+            p_usuario: usuarioInput,
+            p_clave: claveInput
+          })
+        });
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+          errBox.textContent = "Usuario o contraseña incorrectos.";
+          return;
+        }
+
+        const userRow = rows[0];
+        currentSession = {
+          id: userRow.id,
+          usuario: userRow.usuario,
+          nombre_visible: userRow.nombre_visible,
+          rol: userRow.rol
+        };
+
+        localStorage.setItem(LS_SESSION_KEY, JSON.stringify(currentSession));
+        document.getElementById("loginClave").value = "";
+        actualizarVistaSesion();
+        showToast(`Bienvenido/a, ${currentSession.nombre_visible}`);
+        await cargarTodo();
+      } catch (err) {
+        console.error("Error de autenticación:", err);
+        errBox.textContent = "No se pudo validar el acceso. Verifica tu conexión.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔐 Iniciar sesión";
+      }
     }
 
     function cerrarSesion() {
-      currentRole = "";
-      localStorage.removeItem(LS_ROLE_KEY);
-      actualizarVistaRol();
+      currentSession = null;
+      categorias = [];
+      productos = [];
+      movimientos = [];
+      sessionStorage.removeItem(LS_SESSION_KEY);
+      localStorage.removeItem(LS_SESSION_KEY);
+      document.getElementById("loginErrorMsg").textContent = "";
+      actualizarVistaSesion();
     }
 
     // --- UTILIDADES ---
@@ -935,36 +1102,8 @@
       return costo > 0 ? (costo * 1.4).toFixed(2) : null;
     }
 
-    // --- CONEXION NORMALIZADA (SIN DUPLICAR /rest/v1) ---
-    async function dbFetch(endpoint, options = {}) {
-      const cleanBase = PROJECT_DB_URL.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
-      const cleanPath = String(endpoint || "").replace(/^\/+/, "").replace(/^rest\/v1\//i, "");
-      const fullUrl = `${cleanBase}/rest/v1/${cleanPath}`;
-
-      const headers = {
-        apikey: PROJECT_DB_KEY,
-        "Content-Type": "application/json",
-        Prefer: options.prefer || "return=representation",
-        ...(options.headers || {})
-      };
-
-      if (!headers.Authorization && PROJECT_DB_KEY.startsWith("eyJ")) {
-        headers.Authorization = `Bearer ${PROJECT_DB_KEY}`;
-      }
-
-      const res = await fetch(fullUrl, {
-        ...options,
-        headers
-      });
-      if (!res.ok) {
-        const txt = await res.text();
-        throw new Error(txt || `HTTP ${res.status}`);
-      }
-      if (res.status === 204) return null;
-      return res.json();
-    }
-
     async function cargarTodo() {
+      if (!currentSession) return;
       try {
         document.getElementById("movFecha").value = new Date().toISOString().slice(0, 10);
 
@@ -1086,7 +1225,7 @@
       const texto = (document.getElementById("buscarProducto").value || "").trim().toLowerCase();
       const catId = document.getElementById("filtroCategoria").value;
       const cont = document.getElementById("listaInventario");
-      const esAdmin = currentRole === "admin";
+      const adminActive = esAdmin();
 
       const filtrados = productos.filter((p) => {
         const label = formatoProductoConCategoria(p).toLowerCase();
@@ -1114,7 +1253,7 @@
             ? `<span>|</span><span class="price-sug40">Sug. 40%: Q ${sug40}</span>`
             : "";
 
-          const adminButtons = esAdmin
+          const adminButtons = adminActive
             ? `<div class="inv-btn-group">
                 <button
                   type="button"
@@ -1194,7 +1333,7 @@
     }
 
     function abrirModalNuevoProducto() {
-      if (currentRole !== "admin") return;
+      if (!esAdmin()) return;
       document.getElementById("modalProductoTitulo").textContent = "➕ Nuevo producto";
       document.getElementById("editId").value = "";
       document.getElementById("editNombre").value = "";
@@ -1210,7 +1349,7 @@
     }
 
     function abrirModalEditar(id) {
-      if (currentRole !== "admin") return;
+      if (!esAdmin()) return;
       const prod = productos.find((p) => Number(p.id) === Number(id));
       if (!prod) return;
 
@@ -1242,7 +1381,7 @@
 
     async function guardarEdicionProducto(e) {
       e.preventDefault();
-      if (currentRole !== "admin") return;
+      if (!esAdmin()) return;
 
       const idRaw = document.getElementById("editId").value;
       const catId = Number(document.getElementById("editCategoria").value);
@@ -1281,7 +1420,7 @@
     }
 
     async function eliminarProducto(id) {
-      if (currentRole !== "admin") return;
+      if (!esAdmin()) return;
       const prod = productos.find((p) => Number(p.id) === Number(id));
       if (!prod) return;
       if (!confirm(`¿Eliminar "${formatoProductoConCategoria(prod)}" del inventario?`)) return;
@@ -1300,6 +1439,8 @@
 
     async function guardarMovimiento(e) {
       e.preventDefault();
+      if (!currentSession) return;
+
       const tipo = document.getElementById("movTipo").value;
       const fecha = document.getElementById("movFecha").value;
       const producto_id = Number(document.getElementById("movProducto").value);
@@ -1351,9 +1492,10 @@
     }
 
     function exportarRespaldoJSON() {
+      if (!esAdmin()) return;
       const respaldo = {
         proyecto: "Pollería Zuri",
-        version: "v3.0",
+        version: "v3.1",
         fecha_respaldo: new Date().toISOString(),
         categorias,
         productos,
@@ -1373,8 +1515,10 @@
 
     // Inicializar tema, sesión y datos
     aplicarTema(localStorage.getItem(LS_THEME_KEY) || "dark");
-    actualizarVistaRol();
-    cargarTodo();
+    actualizarVistaSesion();
+    if (currentSession) {
+      cargarTodo();
+    }
   </script>
 </body>
 </html>
