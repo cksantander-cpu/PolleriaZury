@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pollería Zuri v2.11 — Inventario, Ventas y Respaldo</title>
+  <title>Pollería Zuri v3.0 — Gestión de Inventario y Ventas</title>
+  <link rel="icon" type="image/png" href="logo.png" />
   <style>
     :root {
       --bg: #0b1120;
+      --header-bg: #0f172a;
       --card: #111827;
       --card-2: #1e293b;
       --border: #283548;
@@ -18,6 +20,24 @@
       --yellow: #facc15;
       --amber: #f59e0b;
       --red: #f87171;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --header-bg: #ffffff;
+      --card: #ffffff;
+      --card-2: #e2e8f0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #0369a1;
+      --green: #059669;
+      --yellow: #b45309;
+      --amber: #d97706;
+      --red: #dc2626;
+      --shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
     }
 
     * {
@@ -32,19 +52,21 @@
       color: var(--text);
       line-height: 1.45;
       min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
     header {
-      background: #0f172a;
+      background: var(--header-bg);
       border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
+      padding: 12px 16px;
       position: sticky;
       top: 0;
       z-index: 20;
+      box-shadow: var(--shadow);
     }
 
     .header-top {
-      max-width: 980px;
+      max-width: 1020px;
       margin: 0 auto 12px;
       display: flex;
       align-items: center;
@@ -59,56 +81,91 @@
       gap: 10px;
     }
 
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+    }
+
+    .brand-logo-fallback {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+
     .brand h1 {
       font-size: 1.15rem;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .version-pill {
       background: rgba(56, 189, 248, 0.14);
       color: var(--accent);
       border: 1px solid rgba(56, 189, 248, 0.35);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 999px;
     }
 
-    .status-bar {
-      font-size: 0.8rem;
-      color: var(--muted);
+    .header-controls {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 600;
     }
 
     .dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--amber);
       display: inline-block;
-      flex-shrink: 0;
     }
 
-    .btn-conn {
+    .btn-header {
       background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 0.78rem;
-      font-weight: 600;
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
-    .btn-conn:hover {
+    .btn-header:hover {
       border-color: var(--accent);
       color: var(--accent);
     }
 
     nav {
-      max-width: 980px;
+      max-width: 1020px;
       margin: 0 auto;
       display: flex;
       gap: 6px;
@@ -134,7 +191,7 @@
 
     .tab-btn:hover {
       color: var(--text);
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--card-2);
     }
 
     .tab-btn.active {
@@ -146,14 +203,14 @@
     .badge-count {
       background: var(--amber);
       color: #0b1120;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 800;
       padding: 1px 7px;
       border-radius: 999px;
     }
 
     main {
-      max-width: 980px;
+      max-width: 1020px;
       margin: 0 auto;
       padding: 16px;
     }
@@ -164,25 +221,6 @@
 
     .panel.active {
       display: block;
-    }
-
-    .alert-banner {
-      background: rgba(248, 113, 113, 0.12);
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      color: #fecaca;
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 0.88rem;
-    }
-
-    .alert-banner.show {
-      display: flex;
     }
 
     .grid-kpis {
@@ -198,6 +236,7 @@
       border-radius: 14px;
       padding: 14px;
       margin-bottom: 12px;
+      box-shadow: var(--shadow);
     }
 
     .kpi-label {
@@ -253,6 +292,7 @@
       font-size: 0.82rem;
       color: var(--muted);
       margin-bottom: 4px;
+      font-weight: 600;
     }
 
     .btn {
@@ -272,7 +312,7 @@
 
     .btn:hover {
       background: var(--accent);
-      color: #0b1120;
+      color: #ffffff;
     }
 
     .btn-secondary {
@@ -282,8 +322,8 @@
     }
 
     .btn-secondary:hover {
-      background: #273549;
-      color: var(--text);
+      background: var(--card-2);
+      color: var(--accent);
       border-color: var(--accent);
     }
 
@@ -297,6 +337,7 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
+      box-shadow: var(--shadow);
     }
 
     .inv-info {
@@ -330,7 +371,7 @@
 
     .inv-prices {
       font-size: 0.84rem;
-      margin-top: 4px;
+      margin-top: 5px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -339,12 +380,12 @@
 
     .price-costo {
       color: var(--yellow);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .price-venta {
       color: var(--green);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .price-sug40 {
@@ -424,6 +465,7 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+      box-shadow: var(--shadow);
     }
 
     .modal-backdrop {
@@ -446,10 +488,11 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       width: 100%;
-      max-width: 460px;
+      max-width: 450px;
       padding: 18px;
       max-height: 90vh;
       overflow-y: auto;
+      box-shadow: var(--shadow);
     }
 
     .modal-header {
@@ -466,11 +509,62 @@
       margin-top: 16px;
     }
 
+    /* Pantalla de Login */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .login-overlay.hidden {
+      display: none;
+    }
+
+    .login-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .login-logo {
+      width: 78px;
+      height: 78px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      margin: 0 auto 12px;
+      display: block;
+      background: var(--card-2);
+    }
+
+    .login-logo-fallback {
+      width: 78px;
+      height: 78px;
+      border-radius: 18px;
+      border: 2px solid var(--accent);
+      margin: 0 auto 12px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      background: var(--card-2);
+    }
+
     .toast {
       position: fixed;
       bottom: 18px;
       right: 18px;
-      background: #0f172a;
+      background: var(--card);
       color: var(--text);
       border: 1px solid var(--accent);
       border-radius: 12px;
@@ -483,6 +577,7 @@
       transition: all 0.2s ease;
       pointer-events: none;
       max-width: 340px;
+      box-shadow: var(--shadow);
     }
 
     .toast.show {
@@ -492,16 +587,63 @@
   </style>
 </head>
 <body>
+  <!-- PANTALLA DE ACCESO (LOGIN) -->
+  <div id="loginOverlay" class="login-overlay">
+    <div class="login-box">
+      <img
+        src="logo.png"
+        alt="Logo Pollería Zuri"
+        class="login-logo"
+        onerror="this.style.display='none';document.getElementById('loginLogoFallback').style.display='flex';"
+      />
+      <div id="loginLogoFallback" class="login-logo-fallback">🍗</div>
+      <h2 style="font-size:1.3rem;margin-bottom:4px;">Pollería Zuri</h2>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:18px;">
+        Control de Inventario y Ventas · v3.0
+      </p>
+
+      <form onsubmit="iniciarSesionAdmin(event)" style="text-align:left;margin-bottom:14px;">
+        <label for="loginPin">Clave de Administrador</label>
+        <input type="password" id="loginPin" placeholder="Ingresa clave de administración" autocomplete="current-password" />
+        <button type="submit" class="btn" style="width:100%;margin-top:10px;">
+          🔐 Entrar como Administrador
+        </button>
+      </form>
+
+      <div style="border-top:1px solid var(--border);padding-top:14px;">
+        <button type="button" class="btn btn-secondary" style="width:100%;" onclick="entrarModoOperacion()">
+          👤 Entrar a Caja / Consulta (Lesly)
+        </button>
+      </div>
+    </div>
+  </div>
+
   <header>
     <div class="header-top">
       <div class="brand">
-        <h1>🍗 Pollería Zuri</h1>
-        <span class="version-pill">v2.11</span>
+        <img
+          src="logo.png"
+          alt="Logo Pollería Zuri"
+          class="brand-logo"
+          onerror="this.style.display='none';document.getElementById('headerLogoFallback').style.display='inline-flex';"
+        />
+        <span id="headerLogoFallback" class="brand-logo-fallback" style="display:none;">🍗</span>
+        <h1>Pollería Zuri</h1>
+        <span class="version-pill">v3.0</span>
       </div>
-      <div class="status-bar">
-        <span class="dot" id="connDot"></span>
-        <span id="connText">Verificando conexión...</span>
-        <button type="button" class="btn-conn" onclick="abrirModalConexion()">⚙️ Supabase</button>
+
+      <div class="header-controls">
+        <span class="status-pill" title="Estado del sistema">
+          <span class="dot" id="connDot"></span>
+          <span id="connText">Conectando...</span>
+        </span>
+        <span class="status-pill" id="roleBadge">👤 Caja</span>
+        <button type="button" class="btn-header" id="btnTheme" onclick="toggleTheme()" title="Cambiar tema claro/oscuro">
+          ☀️ Claro
+        </button>
+        <button type="button" class="btn-header" onclick="cerrarSesion()" title="Cambiar usuario o salir">
+          🚪 Salir
+        </button>
       </div>
     </div>
 
@@ -516,20 +658,13 @@
   </header>
 
   <main>
-    <div id="bannerConexion" class="alert-banner">
-      <div>
-        <strong>Falta conectar la Project URL de Supabase:</strong> haz clic en <em>Configurar URL</em>, pega tu enlace <code>https://xxxx.supabase.co</code> y guarda.
-      </div>
-      <button type="button" class="btn" onclick="abrirModalConexion()">Configurar URL</button>
-    </div>
-
     <!-- RESUMEN -->
     <section id="panel-resumen" class="panel active">
       <div class="toolbar-inline">
-        <span style="font-size:0.86rem;color:var(--muted);">Estado general del inventario y movimientos</span>
+        <span style="font-size:0.86rem;color:var(--muted);">Resumen general de existencias y movimientos</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-secondary" onclick="cargarTodo()">🔄 Recargar</button>
-          <button type="button" class="btn btn-secondary" onclick="exportarRespaldoJSON()">📥 Exportar Respaldo JSON</button>
+          <button type="button" class="btn btn-secondary" onclick="cargarTodo()">🔄 Actualizar</button>
+          <button type="button" class="btn btn-secondary" onclick="exportarRespaldoJSON()">📥 Respaldo JSON</button>
         </div>
       </div>
 
@@ -617,8 +752,8 @@
     <!-- INVENTARIO -->
     <section id="panel-inventario" class="panel">
       <div class="toolbar-inline">
-        <span style="font-size:0.86rem;color:var(--muted);">Catálogo con costo, venta y referencia Sug. 40%</span>
-        <button type="button" class="btn" onclick="abrirModalNuevoProducto()">➕ Nuevo producto</button>
+        <span style="font-size:0.86rem;color:var(--muted);">Precios, existencias y referencia Sug. 40%</span>
+        <button type="button" class="btn" id="btnNuevoProducto" onclick="abrirModalNuevoProducto()">➕ Nuevo producto</button>
       </div>
       <div class="controls-row">
         <input type="search" id="buscarProducto" placeholder="Buscar producto..." oninput="renderInventario()" />
@@ -686,81 +821,88 @@
     </div>
   </div>
 
-  <!-- MODAL CONFIGURACION SUPABASE -->
-  <div class="modal-backdrop" id="modalConexion">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 style="font-size:1.05rem;">⚙️ Conexión a Supabase</h3>
-        <button class="btn-icon-inv" type="button" onclick="cerrarModalConexion()" aria-label="Cerrar">✕</button>
-      </div>
-      <form onsubmit="guardarConfigSupabase(event)">
-        <div style="margin-bottom:10px;">
-          <label for="cfgUrl">Project URL (Supabase → Settings → API)</label>
-          <input type="url" id="cfgUrl" placeholder="https://tu-proyecto.supabase.co" required />
-        </div>
-        <div style="margin-bottom:10px;">
-          <label for="cfgKey">Publishable / Anon Key</label>
-          <input type="text" id="cfgKey" required />
-        </div>
-        <p style="font-size:0.8rem;color:var(--muted);">
-          Se guarda localmente en tu navegador para que funcione en PC y celular sin volver a editar el HTML.
-        </p>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="cerrarModalConexion()">Cancelar</button>
-          <button type="submit" class="btn">Guardar y conectar</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <div class="toast" id="toast"></div>
 
   <script>
-    // Si quieres dejar la URL fija en el repo, reemplaza "" por tu "https://xxxx.supabase.co"
-    const DEFAULT_SUPABASE_URL = "";
-    const DEFAULT_SUPABASE_KEY = "sb_publishable_gwt43thYLY9oyzQZg8HAlw_88Ux5Ic_";
+    // Conexión directa del proyecto (invisible para el usuario final)
+    const PROJECT_DB_URL = "https://hvatnhfayqxvscybgbgb.supabase.co";
+    const PROJECT_DB_KEY = "sb_publishable_gwt43thYLY9oyzQZg8HAlw_88Ux5Ic_";
 
-    const LS_URL_KEY = "polleria_zuri_supabase_url";
-    const LS_ANON_KEY = "polleria_zuri_supabase_key";
+    // Clave de administración (puedes cambiarla aquí cuando quieras)
+    const ADMIN_PASS = "zuri2026";
+    const LS_ROLE_KEY = "polleria_zuri_role_v3";
+    const LS_THEME_KEY = "polleria_zuri_theme_v3";
 
     let categorias = [];
     let productos = [];
     let movimientos = [];
+    let currentRole = localStorage.getItem(LS_ROLE_KEY) || "";
 
-    function getSupabaseCreds() {
-      const savedUrl = (localStorage.getItem(LS_URL_KEY) || "").trim();
-      const savedKey = (localStorage.getItem(LS_ANON_KEY) || "").trim();
-      const url = (savedUrl || window.POL_SUPABASE_URL || DEFAULT_SUPABASE_URL || "").trim().replace(/\/+$/, "");
-      const key = (savedKey || window.POL_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY || "").trim();
-      return { url, key };
+    // --- TEMA CLARO / OSCURO ---
+    function aplicarTema(theme) {
+      const t = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem(LS_THEME_KEY, t);
+      const btn = document.getElementById("btnTheme");
+      if (btn) {
+        btn.textContent = t === "dark" ? "☀️ Claro" : "🌙 Oscuro";
+      }
     }
 
-    function abrirModalConexion() {
-      const { url, key } = getSupabaseCreds();
-      document.getElementById("cfgUrl").value = url;
-      document.getElementById("cfgKey").value = key;
-      document.getElementById("modalConexion").classList.add("open");
+    function toggleTheme() {
+      const actual = document.documentElement.getAttribute("data-theme") || "dark";
+      aplicarTema(actual === "dark" ? "light" : "dark");
     }
 
-    function cerrarModalConexion() {
-      document.getElementById("modalConexion").classList.remove("open");
-    }
+    // --- LOGIN / ROLES ---
+    function actualizarVistaRol() {
+      const overlay = document.getElementById("loginOverlay");
+      const badge = document.getElementById("roleBadge");
+      const btnNuevo = document.getElementById("btnNuevoProducto");
 
-    async function guardarConfigSupabase(e) {
-      e.preventDefault();
-      const url = document.getElementById("cfgUrl").value.trim().replace(/\/+$/, "");
-      const key = document.getElementById("cfgKey").value.trim();
-      if (!url.startsWith("http")) {
-        showToast("La URL debe empezar con https://");
+      if (!currentRole) {
+        overlay.classList.remove("hidden");
         return;
       }
-      localStorage.setItem(LS_URL_KEY, url);
-      localStorage.setItem(LS_ANON_KEY, key);
-      cerrarModalConexion();
-      showToast("Credenciales guardadas, conectando...");
-      await cargarTodo();
+
+      overlay.classList.add("hidden");
+      const esAdmin = currentRole === "admin";
+      badge.textContent = esAdmin ? "🔐 Admin" : "👤 Caja / Lesly";
+      if (btnNuevo) {
+        btnNuevo.style.display = esAdmin ? "inline-flex" : "none";
+      }
+      renderInventario();
+      renderHistorial();
     }
 
+    function iniciarSesionAdmin(e) {
+      e.preventDefault();
+      const pin = document.getElementById("loginPin").value.trim();
+      if (pin !== ADMIN_PASS) {
+        showToast("Clave de administrador incorrecta");
+        return;
+      }
+      currentRole = "admin";
+      localStorage.setItem(LS_ROLE_KEY, currentRole);
+      document.getElementById("loginPin").value = "";
+      actualizarVistaRol();
+      showToast("Sesión de Administrador activa");
+    }
+
+    function entrarModoOperacion() {
+      currentRole = "operador";
+      localStorage.setItem(LS_ROLE_KEY, currentRole);
+      actualizarVistaRol();
+      showToast("Bienvenida a Pollería Zuri");
+    }
+
+    function cerrarSesion() {
+      currentRole = "";
+      localStorage.removeItem(LS_ROLE_KEY);
+      actualizarVistaRol();
+    }
+
+    // --- UTILIDADES ---
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -793,25 +935,21 @@
       return costo > 0 ? (costo * 1.4).toFixed(2) : null;
     }
 
-    async function sbFetch(path, options = {}) {
-      const { url: baseUrl, key: apiKey } = getSupabaseCreds();
-      if (!baseUrl || !apiKey || baseUrl.includes("PEGA_AQUI")) {
-        const err = new Error("Falta configurar la Project URL de Supabase");
-        err.code = "NO_CONFIG";
-        throw err;
-      }
+    // --- CONEXION NORMALIZADA (SIN DUPLICAR /rest/v1) ---
+    async function dbFetch(endpoint, options = {}) {
+      const cleanBase = PROJECT_DB_URL.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
+      const cleanPath = String(endpoint || "").replace(/^\/+/, "").replace(/^rest\/v1\//i, "");
+      const fullUrl = `${cleanBase}/rest/v1/${cleanPath}`;
 
-      const fullUrl = `${baseUrl}/rest/v1/${path}`;
       const headers = {
-        apikey: apiKey,
+        apikey: PROJECT_DB_KEY,
         "Content-Type": "application/json",
         Prefer: options.prefer || "return=representation",
         ...(options.headers || {})
       };
 
-      // Las claves nuevas sb_publishable_ van en apikey; las JWT (eyJ...) tambien llevan Bearer
-      if (!headers.Authorization && apiKey.startsWith("eyJ")) {
-        headers.Authorization = `Bearer ${apiKey}`;
+      if (!headers.Authorization && PROJECT_DB_KEY.startsWith("eyJ")) {
+        headers.Authorization = `Bearer ${PROJECT_DB_KEY}`;
       }
 
       const res = await fetch(fullUrl, {
@@ -827,38 +965,31 @@
     }
 
     async function cargarTodo() {
-      const banner = document.getElementById("bannerConexion");
       try {
         document.getElementById("movFecha").value = new Date().toISOString().slice(0, 10);
 
         const [cats, prods, movs] = await Promise.all([
-          sbFetch("categorias?select=*&order=id.asc"),
-          sbFetch("productos?select=*&order=categoria_id.asc,id.asc"),
-          sbFetch("movimientos?select=*&order=fecha.desc,id.desc")
+          dbFetch("categorias?select=*&order=id.asc"),
+          dbFetch("productos?select=*&order=categoria_id.asc,id.asc"),
+          dbFetch("movimientos?select=*&order=fecha.desc,id.desc")
         ]);
 
         categorias = cats || [];
         productos = prods || [];
         movimientos = movs || [];
 
-        banner.classList.remove("show");
         document.getElementById("connDot").style.background = "var(--green)";
-        document.getElementById("connText").textContent = "Conectado a Supabase";
+        document.getElementById("connText").textContent = "En línea";
 
         poblarFiltrosYSelects();
         renderResumen();
         renderInventario();
         renderHistorial();
       } catch (err) {
-        console.error(err);
+        console.error("Error de carga:", err);
         document.getElementById("connDot").style.background = "var(--red)";
-        document.getElementById("connText").textContent = "Revisar conexión Supabase";
-        if (err.code === "NO_CONFIG") {
-          banner.classList.add("show");
-          abrirModalConexion();
-        } else {
-          showToast(`Error Supabase: ${err.message}`);
-        }
+        document.getElementById("connText").textContent = "Sin conexión";
+        showToast("No se pudieron cargar los datos. Intenta actualizar.");
       }
     }
 
@@ -955,6 +1086,7 @@
       const texto = (document.getElementById("buscarProducto").value || "").trim().toLowerCase();
       const catId = document.getElementById("filtroCategoria").value;
       const cont = document.getElementById("listaInventario");
+      const esAdmin = currentRole === "admin";
 
       const filtrados = productos.filter((p) => {
         const label = formatoProductoConCategoria(p).toLowerCase();
@@ -982,6 +1114,25 @@
             ? `<span>|</span><span class="price-sug40">Sug. 40%: Q ${sug40}</span>`
             : "";
 
+          const adminButtons = esAdmin
+            ? `<div class="inv-btn-group">
+                <button
+                  type="button"
+                  class="btn-icon-inv"
+                  title="Editar producto"
+                  aria-label="Editar ${p.nombre}"
+                  onclick="abrirModalEditar(${p.id})"
+                >✏️</button>
+                <button
+                  type="button"
+                  class="btn-icon-inv btn-icon-del"
+                  title="Eliminar producto"
+                  aria-label="Eliminar ${p.nombre}"
+                  onclick="eliminarProducto(${p.id})"
+                >✕</button>
+              </div>`
+            : "";
+
           return `
             <div class="inv-item">
               <div class="inv-info">
@@ -999,22 +1150,7 @@
                 <div class="stock-pill ${bajoStock ? "stock-low" : "stock-ok"}">
                   ${stock.toFixed(1)}<br/>lb
                 </div>
-                <div class="inv-btn-group">
-                  <button
-                    type="button"
-                    class="btn-icon-inv"
-                    title="Editar producto"
-                    aria-label="Editar ${p.nombre}"
-                    onclick="abrirModalEditar(${p.id})"
-                  >✏️</button>
-                  <button
-                    type="button"
-                    class="btn-icon-inv btn-icon-del"
-                    title="Eliminar producto"
-                    aria-label="Eliminar ${p.nombre}"
-                    onclick="eliminarProducto(${p.id})"
-                  >✕</button>
-                </div>
+                ${adminButtons}
               </div>
             </div>
           `;
@@ -1058,6 +1194,7 @@
     }
 
     function abrirModalNuevoProducto() {
+      if (currentRole !== "admin") return;
       document.getElementById("modalProductoTitulo").textContent = "➕ Nuevo producto";
       document.getElementById("editId").value = "";
       document.getElementById("editNombre").value = "";
@@ -1073,6 +1210,7 @@
     }
 
     function abrirModalEditar(id) {
+      if (currentRole !== "admin") return;
       const prod = productos.find((p) => Number(p.id) === Number(id));
       if (!prod) return;
 
@@ -1104,6 +1242,8 @@
 
     async function guardarEdicionProducto(e) {
       e.preventDefault();
+      if (currentRole !== "admin") return;
+
       const idRaw = document.getElementById("editId").value;
       const catId = Number(document.getElementById("editCategoria").value);
       const catObj = categorias.find((c) => Number(c.id) === catId);
@@ -1120,13 +1260,13 @@
 
       try {
         if (idRaw) {
-          await sbFetch(`productos?id=eq.${Number(idRaw)}`, {
+          await dbFetch(`productos?id=eq.${Number(idRaw)}`, {
             method: "PATCH",
             body: JSON.stringify(payload)
           });
           showToast("Producto actualizado");
         } else {
-          await sbFetch("productos", {
+          await dbFetch("productos", {
             method: "POST",
             body: JSON.stringify(payload)
           });
@@ -1136,24 +1276,25 @@
         await cargarTodo();
       } catch (err) {
         console.error(err);
-        showToast(`Error al guardar producto: ${err.message}`);
+        showToast("No se pudo guardar el producto");
       }
     }
 
     async function eliminarProducto(id) {
+      if (currentRole !== "admin") return;
       const prod = productos.find((p) => Number(p.id) === Number(id));
       if (!prod) return;
       if (!confirm(`¿Eliminar "${formatoProductoConCategoria(prod)}" del inventario?`)) return;
 
       try {
-        await sbFetch(`productos?id=eq.${Number(id)}`, {
+        await dbFetch(`productos?id=eq.${Number(id)}`, {
           method: "DELETE"
         });
         showToast("Producto eliminado");
         await cargarTodo();
       } catch (err) {
         console.error(err);
-        showToast("No se pudo eliminar (puede tener movimientos asociados)");
+        showToast("No se pudo eliminar (puede tener movimientos registrados)");
       }
     }
 
@@ -1180,7 +1321,7 @@
       }
 
       try {
-        await sbFetch("movimientos", {
+        await dbFetch("movimientos", {
           method: "POST",
           body: JSON.stringify({
             tipo,
@@ -1194,7 +1335,7 @@
           })
         });
 
-        await sbFetch(`productos?id=eq.${producto_id}`, {
+        await dbFetch(`productos?id=eq.${producto_id}`, {
           method: "PATCH",
           body: JSON.stringify({ stock: Number(nuevoStock.toFixed(2)) })
         });
@@ -1205,14 +1346,14 @@
         await cargarTodo();
       } catch (err) {
         console.error(err);
-        showToast(`Error al guardar movimiento: ${err.message}`);
+        showToast("No se pudo guardar el movimiento");
       }
     }
 
     function exportarRespaldoJSON() {
       const respaldo = {
         proyecto: "Pollería Zuri",
-        version: "v2.11",
+        version: "v3.0",
         fecha_respaldo: new Date().toISOString(),
         categorias,
         productos,
@@ -1230,6 +1371,9 @@
       showToast("Respaldo JSON descargado");
     }
 
+    // Inicializar tema, sesión y datos
+    aplicarTema(localStorage.getItem(LS_THEME_KEY) || "dark");
+    actualizarVistaRol();
     cargarTodo();
   </script>
 </body>
