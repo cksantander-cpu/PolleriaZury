@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.cksantander_cpu.twa",
+        "sha256_cert_fingerprints": ["C3:11:67:E9:83:31:83:28:5F:A8:C0:2B:34:F6:13:CB:3A:A6:A6:22:89:79:DE:96:18:A2:C6:36:A7:15:DC:88"]
+      }
+    }]
