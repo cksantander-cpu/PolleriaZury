@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pollería Zuri v3.1 — Gestión de Inventario y Ventas</title>
+  <title>Pollería Zuri v3.3 — Gestión de Inventario y Ventas</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#16a34a" />
@@ -315,6 +315,11 @@
       font-size: 0.95rem;
     }
 
+    input[type="checkbox"] {
+      width: auto;
+      accent-color: var(--accent);
+    }
+
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--accent);
@@ -369,6 +374,15 @@
       background: var(--card-2);
       color: var(--accent);
       border-color: var(--accent);
+    }
+
+    .btn-success {
+      background: #059669;
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #10b981;
     }
 
     .inv-item {
@@ -512,6 +526,127 @@
       gap: 10px;
       flex-wrap: wrap;
       box-shadow: var(--shadow);
+    }
+
+    /* Escáner IA Multifoto */
+    .scan-dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      background: var(--card-solid);
+      transition: border-color 0.2s ease;
+    }
+
+    .scan-dropzone:hover {
+      border-color: var(--accent);
+    }
+
+    .scan-thumbs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .scan-thumb-card {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      aspect-ratio: 3 / 4;
+    }
+
+    .scan-thumb-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .scan-thumb-badge {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .scan-thumb-remove {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(220, 38, 38, 0.92);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .alert-banner {
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid;
+    }
+
+    .alert-danger {
+      background: rgba(248, 113, 113, 0.14);
+      color: var(--red);
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    .scan-line-card {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .scan-line-card.ignored {
+      opacity: 0.5;
+    }
+
+    .scan-badge {
+      display: inline-block;
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .scan-badge-alias {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--green);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .scan-badge-ia {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .scan-badge-new {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--yellow);
+      border: 1px solid rgba(245, 158, 11, 0.4);
     }
 
     .modal-backdrop {
@@ -712,7 +847,7 @@
         />
         <span id="headerLogoFallback" class="brand-logo-fallback" style="display:none;">🍗</span>
         <h1>Pollería Zuri</h1>
-        <span class="version-pill">v3.1</span>
+        <span class="version-pill">v3.3</span>
       </div>
 
       <div class="header-controls">
@@ -732,6 +867,7 @@
 
     <nav aria-label="Secciones principales">
       <button class="tab-btn active" data-tab="resumen" onclick="switchTab('resumen')">📊 Resumen</button>
+      <button class="tab-btn" data-tab="escaner" onclick="switchTab('escaner')">📷 Escanear Factura</button>
       <button class="tab-btn" data-tab="registrar" onclick="switchTab('registrar')">➕ Registrar</button>
       <button class="tab-btn" data-tab="inventario" onclick="switchTab('inventario')">
         📦 Inventario <span class="badge-count" id="invBadge">0</span>
@@ -777,6 +913,96 @@
       <div class="card">
         <h2 style="font-size:1rem;margin-bottom:8px;">Resumen por categoría</h2>
         <div id="resumenCategorias" style="color:var(--muted);font-size:0.9rem;">Cargando...</div>
+      </div>
+    </section>
+
+    <!-- ESCANER INTELIGENTE DE FACTURAS / BOLETAS (MULTIFOTO) -->
+    <section id="panel-escaner" class="panel">
+      <div class="card">
+        <h2 style="font-size:1.05rem;margin-bottom:6px;">📷 Escanear Factura o Boleta de Compra</h2>
+        <p style="font-size:0.84rem;color:var(--muted);margin-bottom:14px;">
+          Puedes agregar <strong>una o varias fotos</strong> (si la factura es larga o tomaste varias partes). La IA consolidará todas las imágenes, evitará líneas repetidas y vinculará cada producto a tu catálogo existente.
+        </p>
+
+        <div class="scan-dropzone">
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <label class="btn" style="margin:0;cursor:pointer;">
+              <span id="lblBtnCamara">📸 Tomar foto</span>
+              <input type="file" id="inputFotoCamara" accept="image/*" capture="environment" style="display:none;" onchange="agregarImagenesFactura(event)" />
+            </label>
+            <label class="btn btn-secondary" style="margin:0;cursor:pointer;">
+              <span id="lblBtnGaleria">🖼️ Elegir fotos de galería</span>
+              <input type="file" id="inputFotoGaleria" accept="image/*" multiple style="display:none;" onchange="agregarImagenesFactura(event)" />
+            </label>
+          </div>
+
+          <div id="scanThumbsGrid" class="scan-thumbs-grid" style="display:none;"></div>
+
+          <div id="scanActionBar" style="margin-top:14px;display:none;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" id="btnAnalizarFactura" class="btn" onclick="analizarFacturaConIA()">
+              ✨ Analizar 1 foto con IA
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="limpiarEscaner()">
+              🗑️ Limpiar todo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTADO DEL ANALISIS -->
+      <div id="scanResultadoBox" style="display:none;">
+        <div id="scanAlertaDuplicado" class="alert-banner alert-danger" style="display:none;"></div>
+
+        <div class="card">
+          <h3 style="font-size:1rem;margin-bottom:10px;">1. Datos del comprobante consolidado</h3>
+          <div class="form-grid">
+            <div>
+              <label for="scanProveedor">Proveedor</label>
+              <input type="text" id="scanProveedor" placeholder="Nombre del proveedor" oninput="verificarDuplicadoEnVivo()" />
+            </div>
+            <div>
+              <label for="scanNumDoc">N° Factura / Boleta</label>
+              <input type="text" id="scanNumDoc" placeholder="Ej: A-001234 o S/N" oninput="verificarDuplicadoEnVivo()" />
+            </div>
+            <div>
+              <label for="scanFecha">Fecha factura</label>
+              <input type="date" id="scanFecha" onchange="verificarDuplicadoEnVivo()" />
+            </div>
+            <div>
+              <label for="scanTotalDoc">Total factura (Q)</label>
+              <input type="number" step="0.01" id="scanTotalDoc" oninput="verificarDuplicadoEnVivo()" />
+            </div>
+            <div>
+              <label for="scanEstadoPago">Estado de pago</label>
+              <select id="scanEstadoPago">
+                <option value="pagado">Pagado</option>
+                <option value="pendiente">Pendiente / Crédito</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <input type="checkbox" id="scanActualizarCostos" checked />
+            <label for="scanActualizarCostos" style="margin:0;cursor:pointer;color:var(--text);">
+              Actualizar el costo de compra de los productos con los precios de esta factura
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar-inline" style="margin-bottom:8px;">
+            <h3 style="font-size:1rem;">2. Vinculación de productos (<span id="scanContadorItems">0</span>)</h3>
+            <span style="font-size:0.78rem;color:var(--muted);">Revisa a qué producto de tu inventario entra cada línea</span>
+          </div>
+          <div id="scanListaItems"></div>
+
+          <div style="margin-top:14px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" onclick="limpiarEscaner()">Cancelar</button>
+            <button type="button" id="btnConfirmarFactura" class="btn btn-success" onclick="confirmarCargaFactura()">
+              ✅ Confirmar compra y sumar al stock
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -911,13 +1137,21 @@
     const PROJECT_DB_URL = "https://hvatnhfayqxvscybgbgb.supabase.co";
     const PROJECT_DB_KEY = "sb_publishable_gwt43thYLY9oyzQZg8HAlw_88Ux5Ic_";
 
-    const LS_SESSION_KEY = "polleria_zuri_session_v31";
-    const LS_THEME_KEY = "polleria_zuri_theme_v31";
+    const LS_SESSION_KEY = "polleria_zuri_session_v33";
+    const LS_THEME_KEY = "polleria_zuri_theme_v33";
 
     let categorias = [];
     let productos = [];
     let movimientos = [];
+    let productoAlias = [];
+    let facturasEscaneadas = [];
     let currentSession = null;
+    let cachedGeminiKey = null;
+
+    // Cola multifoto del escáner de facturas
+    let scanImagesQueue = []; // [{ dataUrl, base64, mime }]
+    let scanItemsDraft = [];
+    let facturaEsDuplicada = false;
 
     try {
       const saved = sessionStorage.getItem(LS_SESSION_KEY) || localStorage.getItem(LS_SESSION_KEY);
@@ -974,6 +1208,23 @@
       }
       if (res.status === 204) return null;
       return res.json();
+    }
+
+    // --- OBTENER API KEY DE GEMINI DESDE POSTGRESQL ---
+    async function obtenerApiKeyGemini() {
+      if (cachedGeminiKey) return cachedGeminiKey;
+      if (!currentSession || !currentSession.usuario) return null;
+
+      const key = await dbFetch("rpc/obtener_gemini_key", {
+        method: "POST",
+        body: JSON.stringify({ p_usuario: currentSession.usuario })
+      });
+
+      if (typeof key === "string" && key.trim().length > 10 && !key.includes("PEGA_AQUI")) {
+        cachedGeminiKey = key.trim();
+        return cachedGeminiKey;
+      }
+      return null;
     }
 
     // --- LOGIN / SESION CONTRA POSTGRESQL ---
@@ -1062,9 +1313,13 @@
 
     function cerrarSesion() {
       currentSession = null;
+      cachedGeminiKey = null;
       categorias = [];
       productos = [];
       movimientos = [];
+      productoAlias = [];
+      facturasEscaneadas = [];
+      limpiarEscaner();
       sessionStorage.removeItem(LS_SESSION_KEY);
       localStorage.removeItem(LS_SESSION_KEY);
       document.getElementById("loginErrorMsg").textContent = "";
@@ -1077,7 +1332,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
     function switchTab(tabName) {
@@ -1087,6 +1342,24 @@
       document.querySelectorAll(".panel").forEach((p) => {
         p.classList.toggle("active", p.id === `panel-${tabName}`);
       });
+    }
+
+    function normalizarTexto(txt) {
+      return String(txt || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function obtenerNombreCategoria(prod) {
@@ -1109,15 +1382,19 @@
       try {
         document.getElementById("movFecha").value = new Date().toISOString().slice(0, 10);
 
-        const [cats, prods, movs] = await Promise.all([
+        const [cats, prods, movs, aliases, facturas] = await Promise.all([
           dbFetch("categorias?select=*&order=id.asc"),
           dbFetch("productos?select=*&order=categoria_id.asc,id.asc"),
-          dbFetch("movimientos?select=*&order=fecha.desc,id.desc")
+          dbFetch("movimientos?select=*&order=fecha.desc,id.desc"),
+          dbFetch("producto_alias?select=*").catch(() => []),
+          dbFetch("facturas_escaneadas?select=*&order=id.desc").catch(() => [])
         ]);
 
         categorias = cats || [];
         productos = prods || [];
         movimientos = movs || [];
+        productoAlias = aliases || [];
+        facturasEscaneadas = facturas || [];
 
         document.getElementById("connDot").style.background = "var(--green)";
         document.getElementById("connText").textContent = "En línea";
@@ -1216,7 +1493,7 @@
           const lb = items.reduce((s, x) => s + Number(x.stock || 0), 0);
           const valCosto = items.reduce((s, x) => s + Number(x.stock || 0) * Number(x.costo_compra || 0), 0);
           return `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap;">
-            <span><strong>${c.nombre}</strong> (${items.length} prod.)</span>
+            <span><strong>${escapeHtml(c.nombre)}</strong> (${items.length} prod.)</span>
             <span>${lb.toFixed(2)} lb · Q ${valCosto.toFixed(2)}</span>
           </div>`;
         })
@@ -1261,14 +1538,14 @@
                   type="button"
                   class="btn-icon-inv"
                   title="Editar producto"
-                  aria-label="Editar ${p.nombre}"
+                  aria-label="Editar ${escapeHtml(p.nombre)}"
                   onclick="abrirModalEditar(${p.id})"
                 >✏️</button>
                 <button
                   type="button"
                   class="btn-icon-inv btn-icon-del"
                   title="Eliminar producto"
-                  aria-label="Eliminar ${p.nombre}"
+                  aria-label="Eliminar ${escapeHtml(p.nombre)}"
                   onclick="eliminarProducto(${p.id})"
                 >✕</button>
               </div>`
@@ -1277,9 +1554,9 @@
           return `
             <div class="inv-item">
               <div class="inv-info">
-                <div class="inv-title">${formatoProductoConCategoria(p)}</div>
+                <div class="inv-title">${escapeHtml(formatoProductoConCategoria(p))}</div>
                 ${sinPrecio ? '<div class="tag-sin-precio">Poner precio</div>' : ""}
-                <div class="inv-cat">${obtenerNombreCategoria(p)}</div>
+                <div class="inv-cat">${escapeHtml(obtenerNombreCategoria(p))}</div>
                 <div class="inv-prices">
                   <span class="price-costo">Costo: Q ${costo.toFixed(2)}</span>
                   <span>|</span>
@@ -1317,9 +1594,9 @@
           return `
             <div class="mov-item">
               <div>
-                <strong>${esVenta ? "🔴 Venta" : "🟢 Compra"}</strong> — ${nombreProd}
+                <strong>${esVenta ? "🔴 Venta" : "🟢 Compra"}</strong> — ${escapeHtml(nombreProd)}
                 <div style="font-size:0.8rem;color:var(--muted);">
-                  ${m.fecha || ""} ${m.estado_pago ? `· ${m.estado_pago}` : ""} ${m.cliente_proveedor ? `· ${m.cliente_proveedor}` : ""} ${m.nota ? `· ${m.nota}` : ""}
+                  ${escapeHtml(m.fecha || "")} ${m.estado_pago ? `· ${escapeHtml(m.estado_pago)}` : ""} ${m.cliente_proveedor ? `· ${escapeHtml(m.cliente_proveedor)}` : ""} ${m.nota ? `· ${escapeHtml(m.nota)}` : ""}
                 </div>
               </div>
               <div style="text-align:right;">
@@ -1334,6 +1611,630 @@
         .join("");
     }
 
+    // --- ESCANER MULTIFOTO DE FACTURAS / BOLETAS CON IA ---
+    function comprimirImagen(file, maxDim = 1350, quality = 0.80) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve({
+              dataUrl,
+              base64: dataUrl.split(",")[1],
+              mime: "image/jpeg"
+            });
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function agregarImagenesFactura(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      try {
+        for (const file of files) {
+          if (scanImagesQueue.length >= 6) {
+            showToast("Máximo 6 fotos por tanda para mantener lectura rápida.");
+            break;
+          }
+          const comprimida = await comprimirImagen(file);
+          scanImagesQueue.push(comprimida);
+        }
+        e.target.value = "";
+        renderColaFotosEscaner();
+        document.getElementById("scanResultadoBox").style.display = "none";
+      } catch (err) {
+        console.error(err);
+        showToast("No se pudo procesar una de las imágenes.");
+      }
+    }
+
+    function quitarFotoCola(idx) {
+      scanImagesQueue.splice(idx, 1);
+      renderColaFotosEscaner();
+      document.getElementById("scanResultadoBox").style.display = "none";
+    }
+
+    function renderColaFotosEscaner() {
+      const grid = document.getElementById("scanThumbsGrid");
+      const actionBar = document.getElementById("scanActionBar");
+      const btnAnalizar = document.getElementById("btnAnalizarFactura");
+      const lblCamara = document.getElementById("lblBtnCamara");
+      const count = scanImagesQueue.length;
+
+      if (!count) {
+        grid.style.display = "none";
+        grid.innerHTML = "";
+        actionBar.style.display = "none";
+        lblCamara.textContent = "📸 Tomar foto";
+        return;
+      }
+
+      lblCamara.textContent = "📸 Agregar otra foto";
+      grid.style.display = "grid";
+      grid.innerHTML = scanImagesQueue
+        .map(
+          (imgObj, idx) => `
+            <div class="scan-thumb-card">
+              <img src="${imgObj.dataUrl}" alt="Foto ${idx + 1}" />
+              <span class="scan-thumb-badge">Foto ${idx + 1}</span>
+              <button type="button" class="scan-thumb-remove" title="Quitar foto" onclick="quitarFotoCola(${idx})">✕</button>
+            </div>
+          `
+        )
+        .join("");
+
+      actionBar.style.display = "flex";
+      btnAnalizar.textContent =
+        count === 1 ? "✨ Analizar 1 foto con IA" : `✨ Analizar ${count} fotos juntas con IA`;
+    }
+
+    function limpiarEscaner() {
+      scanImagesQueue = [];
+      scanItemsDraft = [];
+      facturaEsDuplicada = false;
+      const cam = document.getElementById("inputFotoCamara");
+      const gal = document.getElementById("inputFotoGaleria");
+      if (cam) cam.value = "";
+      if (gal) gal.value = "";
+      renderColaFotosEscaner();
+      const resBox = document.getElementById("scanResultadoBox");
+      if (resBox) resBox.style.display = "none";
+    }
+
+    function construirHuellaFactura(proveedor, numDoc, fecha, totalQ) {
+      const provNorm = normalizarTexto(proveedor) || "sin_proveedor";
+      const docNorm = normalizarTexto(numDoc) || "sin_numero";
+      const fechaNorm = String(fecha || "").trim() || "sin_fecha";
+      const totalNorm = Number(totalQ || 0).toFixed(2);
+      return `${provNorm}|${docNorm}|${fechaNorm}|${totalNorm}`;
+    }
+
+    function verificarDuplicadoEnVivo() {
+      const prov = document.getElementById("scanProveedor").value;
+      const doc = document.getElementById("scanNumDoc").value;
+      const fecha = document.getElementById("scanFecha").value;
+      const total = document.getElementById("scanTotalDoc").value;
+
+      const huella = construirHuellaFactura(prov, doc, fecha, total);
+      const docNorm = normalizarTexto(doc);
+      const provNorm = normalizarTexto(prov);
+
+      const coincidencia = facturasEscaneadas.find((f) => {
+        if (f.huella_unica === huella) return true;
+        if (
+          docNorm &&
+          docNorm !== "s n" &&
+          docNorm !== "sn" &&
+          docNorm !== "sin numero" &&
+          normalizarTexto(f.numero_documento) === docNorm &&
+          normalizarTexto(f.proveedor) === provNorm
+        ) {
+          return true;
+        }
+        return false;
+      });
+
+      const alertEl = document.getElementById("scanAlertaDuplicado");
+      const btnConfirmar = document.getElementById("btnConfirmarFactura");
+
+      if (coincidencia) {
+        facturaEsDuplicada = true;
+        alertEl.style.display = "block";
+        alertEl.innerHTML = `⛔ <strong>FACTURA DUPLICADA DETECTADA:</strong> Este comprobante de <strong>${escapeHtml(coincidencia.proveedor)}</strong> (${escapeHtml(coincidencia.numero_documento || "S/N")}) por <strong>Q ${Number(coincidencia.total_q || 0).toFixed(2)}</strong> del ${escapeHtml(coincidencia.fecha_factura)} ya fue ingresado al inventario. Se bloqueó el guardado para evitar duplicar stock.`;
+        btnConfirmar.disabled = true;
+      } else {
+        facturaEsDuplicada = false;
+        alertEl.style.display = "none";
+        btnConfirmar.disabled = false;
+      }
+    }
+
+    async function llamarGeminiFactura(apiKey, promptText) {
+      const modelos = ["gemini-3.8-flash", "gemini-2.5-flash"];
+      let ultimoError = null;
+
+      const parts = [{ text: promptText }];
+      scanImagesQueue.forEach((imgObj) => {
+        parts.push({
+          inline_data: {
+            mime_type: imgObj.mime,
+            data: imgObj.base64
+          }
+        });
+      });
+
+      for (const modelo of modelos) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: {
+                temperature: 0.1,
+                responseMimeType: "application/json"
+              }
+            })
+          });
+
+          if (!res.ok) {
+            const errTxt = await res.text();
+            ultimoError = new Error(`Modelo ${modelo}: ${errTxt}`);
+            continue;
+          }
+
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) {
+            ultimoError = new Error(`Respuesta vacía de ${modelo}`);
+            continue;
+          }
+          return JSON.parse(rawText);
+        } catch (err) {
+          ultimoError = err;
+        }
+      }
+
+      throw ultimoError || new Error("No se pudo conectar con Gemini.");
+    }
+
+    async function analizarFacturaConIA() {
+      if (!scanImagesQueue.length) {
+        showToast("Primero toma o selecciona al menos una foto de la factura.");
+        return;
+      }
+
+      const btn = document.getElementById("btnAnalizarFactura");
+      const totalFotos = scanImagesQueue.length;
+      btn.disabled = true;
+      btn.textContent =
+        totalFotos === 1 ? "⏳ Leyendo foto con IA..." : `⏳ Leyendo ${totalFotos} fotos con IA...`;
+
+      try {
+        const apiKey = await obtenerApiKeyGemini();
+        if (!apiKey) {
+          showToast("Falta configurar la API Key de Gemini en la base de datos.");
+          return;
+        }
+
+        const catalogoResumen = productos.map((p) => ({
+          id: p.id,
+          nombre: p.nombre,
+          categoria: obtenerNombreCategoria(p),
+          costo_actual: Number(p.costo_compra || 0)
+        }));
+
+        const aliasResumen = productoAlias.map((a) => ({
+          proveedor: a.proveedor,
+          nombre_factura: a.nombre_factura,
+          producto_id: a.producto_id
+        }));
+
+        const hoy = new Date().toISOString().slice(0, 10);
+        const prompt = `Eres un asistente contable para "Pollería Zuri" en Mixco, Guatemala (moneda Quetzales Q, peso en libras lb).
+Te entrego ${totalFotos} imagen(es) que corresponden a una misma factura/boleta tomada en varias partes o a comprobantes de una misma tanda de compra.
+
+REGLAS ESTRICTAS:
+1. Analiza TODAS las imágenes en conjunto:
+   - Si son partes de una misma factura larga y una línea aparece parcialmente repetida entre la foto 1 y la foto 2 por solapamiento, NO la dupliques: inclúyela una sola vez.
+   - Si son varias boletas pequeñas de la misma compra del día, consolida todos sus ítems y suma el total general.
+2. Extrae los datos generales: proveedor (si hay más de uno, únelos con " / "), numero_documento (serie y número si existe, o "" si no hay), fecha (formato YYYY-MM-DD; si no es legible usa "${hoy}"), y total_factura (número en Quetzales).
+3. Extrae cada línea de producto comprada:
+   - nombre_factura: texto exacto como aparece en el papel.
+   - libras: cantidad en libras (número decimal). Si viene en kilos, convierte multiplicando por 2.20462. Si es por unidad/bandeja sin peso, coloca la cantidad numérica.
+   - costo_unitario: precio por libra en Quetzales (si solo aparece el total de la línea, divide total_linea / libras).
+   - total_linea: monto total de esa línea en Quetzales.
+   - producto_id_sugerido: busca PRIMERO en el historial de alias (ALIAS_PROVEEDORES) y LUEGO en el catálogo (CATALOGO_ACTUAL) el ID del producto existente que mejor corresponda. ¡IMPORTANTE! Diferentes proveedores usan distintos nombres para el mismo producto (ej. "Pechuga limpia", "Filete pechuga", "Pechuga s/hueso" son el mismo producto "Pechuga"). Solo devuelve null si realmente no existe nada equivalente en CATALOGO_ACTUAL.
+
+ALIAS_PROVEEDORES:
+${JSON.stringify(aliasResumen)}
+
+CATALOGO_ACTUAL:
+${JSON.stringify(catalogoResumen)}
+
+Devuelve EXCLUSIVAMENTE un JSON válido con esta estructura exacta:
+{
+  "proveedor": "string",
+  "numero_documento": "string",
+  "fecha": "YYYY-MM-DD",
+  "total_factura": 0.00,
+  "items": [
+    {
+      "nombre_factura": "string",
+      "libras": 0.00,
+      "costo_unitario": 0.00,
+      "total_linea": 0.00,
+      "producto_id_sugerido": 123
+    }
+  ]
+}`;
+
+        const parsed = await llamarGeminiFactura(apiKey, prompt);
+
+        const provExtraido = (parsed.proveedor || "Proveedor Varios").trim();
+        document.getElementById("scanProveedor").value = provExtraido;
+        document.getElementById("scanNumDoc").value = (parsed.numero_documento || "").trim();
+        document.getElementById("scanFecha").value = parsed.fecha || hoy;
+        document.getElementById("scanTotalDoc").value = Number(parsed.total_factura || 0).toFixed(2);
+
+        const provNorm = normalizarTexto(provExtraido);
+        const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
+
+        scanItemsDraft = rawItems.map((it, idx) => {
+          const nombreFac = String(it.nombre_factura || `Ítem ${idx + 1}`).trim();
+          const nombreFacNorm = normalizarTexto(nombreFac);
+
+          // 1. Verificar si ya existe un alias aprendido para este proveedor + texto
+          const aliasMatch = productoAlias.find(
+            (a) =>
+              normalizarTexto(a.proveedor) === provNorm &&
+              normalizarTexto(a.nombre_factura) === nombreFacNorm
+          );
+
+          let matchedProdId = aliasMatch ? Number(aliasMatch.producto_id) : null;
+          let origenMatch = aliasMatch ? "alias" : "ia";
+
+          // 2. Si no hubo alias exacto, validar sugerencia de IA contra catálogo real
+          if (!matchedProdId && it.producto_id_sugerido) {
+            const existe = productos.find((p) => Number(p.id) === Number(it.producto_id_sugerido));
+            if (existe) {
+              matchedProdId = Number(existe.id);
+            }
+          }
+
+          const libras = Number(it.libras || 0);
+          let totalLinea = Number(it.total_linea || 0);
+          let costoUnit = Number(it.costo_unitario || 0);
+          if (totalLinea <= 0 && libras > 0 && costoUnit > 0) {
+            totalLinea = Number((libras * costoUnit).toFixed(2));
+          }
+          if (costoUnit <= 0 && libras > 0 && totalLinea > 0) {
+            costoUnit = Number((totalLinea / libras).toFixed(2));
+          }
+
+          return {
+            nombre_factura: nombreFac,
+            libras: libras > 0 ? libras : 1,
+            costo_unitario: costoUnit,
+            total_linea: totalLinea,
+            accion: matchedProdId ? "vincular" : "nuevo",
+            origen_match: matchedProdId ? origenMatch : "nuevo",
+            producto_id: matchedProdId || (productos[0] ? Number(productos[0].id) : null),
+            nuevo_nombre: nombreFac,
+            nueva_categoria_id: categorias[0] ? Number(categorias[0].id) : 1,
+            nuevo_precio_venta: costoUnit > 0 ? Number((costoUnit * 1.4).toFixed(2)) : 0
+          };
+        });
+
+        document.getElementById("scanResultadoBox").style.display = "block";
+        verificarDuplicadoEnVivo();
+        renderScanItems();
+        showToast(`Lectura lista: ${scanItemsDraft.length} producto(s) consolidado(s)`);
+      } catch (err) {
+        console.error("Error analizando factura:", err);
+        showToast("No se pudo leer la factura. Intenta con fotos más nítidas.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent =
+          scanImagesQueue.length === 1
+            ? "✨ Analizar 1 foto con IA"
+            : `✨ Analizar ${scanImagesQueue.length} fotos juntas con IA`;
+      }
+    }
+
+    function cambiarAccionScanItem(idx, nuevaAccion) {
+      if (!scanItemsDraft[idx]) return;
+      scanItemsDraft[idx].accion = nuevaAccion;
+      renderScanItems();
+    }
+
+    function renderScanItems() {
+      const cont = document.getElementById("scanListaItems");
+      document.getElementById("scanContadorItems").textContent = scanItemsDraft.length;
+
+      if (!scanItemsDraft.length) {
+        cont.innerHTML = '<div style="color:var(--muted);font-size:0.88rem;">No se detectaron líneas de productos en las imágenes.</div>';
+        return;
+      }
+
+      const opcionesProductos = productos
+        .map((p) => `<option value="${p.id}">${escapeHtml(formatoProductoConCategoria(p))} (Stock: ${Number(p.stock || 0).toFixed(1)} lb)</option>`)
+        .join("");
+
+      const opcionesCategorias = categorias
+        .map((c) => `<option value="${c.id}">${escapeHtml(c.nombre)}</option>`)
+        .join("");
+
+      cont.innerHTML = scanItemsDraft
+        .map((item, idx) => {
+          let badgeHtml = "";
+          if (item.accion === "ignorar") {
+            badgeHtml = `<span class="scan-badge" style="background:var(--card-2);color:var(--muted);">Omitido</span>`;
+          } else if (item.accion === "nuevo") {
+            badgeHtml = `<span class="scan-badge scan-badge-new">🆕 Se creará como producto nuevo</span>`;
+          } else if (item.origen_match === "alias") {
+            badgeHtml = `<span class="scan-badge scan-badge-alias">✅ Vinculado por historial de proveedor</span>`;
+          } else {
+            badgeHtml = `<span class="scan-badge scan-badge-ia">🤖 Sugerido por IA</span>`;
+          }
+
+          const bloqueDestino =
+            item.accion === "ignorar"
+              ? ""
+              : item.accion === "vincular"
+              ? `<div style="margin-top:8px;">
+                  <label>Producto de tu inventario al que sumará stock:</label>
+                  <select onchange="scanItemsDraft[${idx}].producto_id = Number(this.value)">
+                    ${opcionesProductos}
+                  </select>
+                </div>`
+              : `<div class="form-grid" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);">
+                  <div>
+                    <label>Nombre en tu catálogo</label>
+                    <input type="text" value="${escapeHtml(item.nuevo_nombre)}" oninput="scanItemsDraft[${idx}].nuevo_nombre = this.value" />
+                  </div>
+                  <div>
+                    <label>Categoría</label>
+                    <select onchange="scanItemsDraft[${idx}].nueva_categoria_id = Number(this.value)">
+                      ${opcionesCategorias}
+                    </select>
+                  </div>
+                  <div>
+                    <label>Precio venta (Q) (Sug 40%)</label>
+                    <input type="number" step="0.01" min="0" value="${Number(item.nuevo_precio_venta || 0).toFixed(2)}" oninput="scanItemsDraft[${idx}].nuevo_precio_venta = Number(this.value || 0)" />
+                  </div>
+                </div>`;
+
+          return `
+            <div class="scan-line-card ${item.accion === "ignorar" ? "ignored" : ""}">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+                <div>
+                  ${badgeHtml}
+                  <div style="font-weight:700;font-size:0.96rem;">Papel: "${escapeHtml(item.nombre_factura)}"</div>
+                </div>
+                <div style="min-width:170px;">
+                  <select onchange="cambiarAccionScanItem(${idx}, this.value)" style="padding:6px 10px;font-size:0.84rem;">
+                    <option value="vincular" ${item.accion === "vincular" ? "selected" : ""}>🔗 Vincular existente</option>
+                    <option value="nuevo" ${item.accion === "nuevo" ? "selected" : ""}>➕ Crear producto nuevo</option>
+                    <option value="ignorar" ${item.accion === "ignorar" ? "selected" : ""}>🚫 Omitir línea</option>
+                  </select>
+                </div>
+              </div>
+
+              ${
+                item.accion !== "ignorar"
+                  ? `<div class="form-grid" style="margin-top:8px;">
+                      <div>
+                        <label>Libras (lb)</label>
+                        <input type="number" step="0.01" min="0.01" value="${Number(item.libras || 0).toFixed(2)}" oninput="recalcularLineaScan(${idx}, 'libras', this.value)" />
+                      </div>
+                      <div>
+                        <label>Costo unit. (Q/lb)</label>
+                        <input type="number" step="0.01" min="0" value="${Number(item.costo_unitario || 0).toFixed(2)}" oninput="recalcularLineaScan(${idx}, 'costo', this.value)" />
+                      </div>
+                      <div>
+                        <label>Total línea (Q)</label>
+                        <input type="number" step="0.01" min="0" value="${Number(item.total_linea || 0).toFixed(2)}" oninput="recalcularLineaScan(${idx}, 'total', this.value)" />
+                      </div>
+                    </div>`
+                  : ""
+              }
+
+              ${bloqueDestino}
+            </div>
+          `;
+        })
+        .join("");
+
+      const cards = cont.querySelectorAll(".scan-line-card");
+      scanItemsDraft.forEach((item, idx) => {
+        const card = cards[idx];
+        if (!card) return;
+        const selects = card.querySelectorAll("select");
+        if (item.accion === "vincular" && selects[1]) {
+          selects[1].value = String(item.producto_id);
+        } else if (item.accion === "nuevo" && selects[1]) {
+          selects[1].value = String(item.nueva_categoria_id);
+        }
+      });
+    }
+
+    function recalcularLineaScan(idx, campo, valorRaw) {
+      const item = scanItemsDraft[idx];
+      if (!item) return;
+      const val = Number(valorRaw || 0);
+      if (campo === "libras") {
+        item.libras = val;
+        if (item.costo_unitario > 0) {
+          item.total_linea = Number((item.libras * item.costo_unitario).toFixed(2));
+        }
+      } else if (campo === "costo") {
+        item.costo_unitario = val;
+        if (item.libras > 0) {
+          item.total_linea = Number((item.libras * item.costo_unitario).toFixed(2));
+        }
+      } else if (campo === "total") {
+        item.total_linea = val;
+        if (item.libras > 0) {
+          item.costo_unitario = Number((item.total_linea / item.libras).toFixed(2));
+        }
+      }
+    }
+
+    async function confirmarCargaFactura() {
+      if (!currentSession || facturaEsDuplicada) return;
+
+      const proveedor = document.getElementById("scanProveedor").value.trim() || "Proveedor Varios";
+      const numeroDoc = document.getElementById("scanNumDoc").value.trim() || null;
+      const fecha = document.getElementById("scanFecha").value || new Date().toISOString().slice(0, 10);
+      const totalDoc = Number(document.getElementById("scanTotalDoc").value || 0);
+      const estadoPago = document.getElementById("scanEstadoPago").value;
+      const actualizarCostos = document.getElementById("scanActualizarCostos").checked;
+
+      const itemsValidos = scanItemsDraft.filter((it) => it.accion !== "ignorar" && Number(it.libras) > 0);
+      if (!itemsValidos.length) {
+        showToast("No hay ítems activos con libras válidas para registrar.");
+        return;
+      }
+
+      const btn = document.getElementById("btnConfirmarFactura");
+      btn.disabled = true;
+      btn.textContent = "⏳ Guardando compra...";
+
+      try {
+        const huellaUnica = construirHuellaFactura(proveedor, numeroDoc, fecha, totalDoc);
+        const facturaCreada = await dbFetch("facturas_escaneadas", {
+          method: "POST",
+          body: JSON.stringify({
+            huella_unica: huellaUnica,
+            proveedor,
+            numero_documento: numeroDoc,
+            fecha_factura: fecha,
+            total_q: totalDoc,
+            usuario_registro: currentSession.usuario
+          })
+        });
+
+        const facturaId = Array.isArray(facturaCreada) && facturaCreada[0] ? facturaCreada[0].id : null;
+
+        // Acumular stock en memoria por si dos líneas de la misma factura apuntan al mismo producto
+        const stockEnMemoria = {};
+        productos.forEach((p) => {
+          stockEnMemoria[Number(p.id)] = Number(p.stock || 0);
+        });
+
+        for (const item of itemsValidos) {
+          let targetProdId = null;
+
+          if (item.accion === "nuevo") {
+            const catObj = categorias.find((c) => Number(c.id) === Number(item.nueva_categoria_id));
+            const creado = await dbFetch("productos", {
+              method: "POST",
+              body: JSON.stringify({
+                nombre: (item.nuevo_nombre || item.nombre_factura).trim(),
+                categoria_id: Number(item.nueva_categoria_id),
+                categoria: catObj ? catObj.nombre : "General",
+                costo_compra: Number(item.costo_unitario || 0),
+                precio_venta: Number(item.nuevo_precio_venta || 0),
+                stock: Number(item.libras || 0),
+                stock_minimo: 5
+              })
+            });
+            if (Array.isArray(creado) && creado[0]) {
+              targetProdId = Number(creado[0].id);
+              stockEnMemoria[targetProdId] = Number(item.libras || 0);
+            }
+          } else {
+            targetProdId = Number(item.producto_id);
+            const stockPrevio = Number(stockEnMemoria[targetProdId] || 0);
+            const nuevoStockCalc = Number((stockPrevio + Number(item.libras)).toFixed(2));
+            stockEnMemoria[targetProdId] = nuevoStockCalc;
+
+            const patchPayload = {
+              stock: nuevoStockCalc
+            };
+            if (actualizarCostos && Number(item.costo_unitario) > 0) {
+              patchPayload.costo_compra = Number(item.costo_unitario);
+            }
+
+            await dbFetch(`productos?id=eq.${targetProdId}`, {
+              method: "PATCH",
+              body: JSON.stringify(patchPayload)
+            });
+          }
+
+          if (targetProdId) {
+            await dbFetch("producto_alias?on_conflict=proveedor,nombre_factura", {
+              method: "POST",
+              prefer: "resolution=merge-duplicates,return=minimal",
+              body: JSON.stringify({
+                proveedor,
+                nombre_factura: item.nombre_factura,
+                producto_id: targetProdId
+              })
+            }).catch(() => {});
+
+            const notaDetalle = `Factura ${numeroDoc || "S/N"} · Papel: ${item.nombre_factura}`;
+            await dbFetch("movimientos", {
+              method: "POST",
+              body: JSON.stringify({
+                tipo: "compra",
+                fecha,
+                producto_id: targetProdId,
+                cantidad: Number(item.libras),
+                total_q: Number(item.total_linea),
+                estado_pago: estadoPago,
+                cliente_proveedor: proveedor,
+                nota: notaDetalle,
+                factura_id: facturaId
+              })
+            });
+          }
+        }
+
+        limpiarEscaner();
+        showToast("✅ Factura registrada y stock actualizado");
+        await cargarTodo();
+        switchTab("inventario");
+      } catch (err) {
+        console.error("Error confirmando factura:", err);
+        const msg = String(err.message || "");
+        if (msg.includes("duplicate") || msg.includes("23505")) {
+          showToast("⛔ Esta factura ya estaba registrada en el sistema.");
+        } else {
+          showToast("Error al guardar la factura. Revisa los datos.");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✅ Confirmar compra y sumar al stock";
+      }
+    }
+
+    // --- MODALES CRUD PRODUCTOS ---
     function abrirModalNuevoProducto() {
       if (!esAdmin()) return;
       document.getElementById("modalProductoTitulo").textContent = "➕ Nuevo producto";
@@ -1497,11 +2398,13 @@
       if (!esAdmin()) return;
       const respaldo = {
         proyecto: "Pollería Zuri",
-        version: "v3.1",
+        version: "v3.3",
         fecha_respaldo: new Date().toISOString(),
         categorias,
         productos,
-        movimientos
+        movimientos,
+        producto_alias: productoAlias,
+        facturas_escaneadas: facturasEscaneadas
       };
       const blob = new Blob([JSON.stringify(respaldo, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
